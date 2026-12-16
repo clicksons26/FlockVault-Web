@@ -15,6 +15,6 @@ assert n==1, "Missing final page anchor"
 p.write_bytes(s.encode("utf-8"))
 w=Path("service-worker.js")
 s=w.read_text()
-assert s.count("CACHE_PREFIX + '510'")==1 and s.count("'./index.html'")==1
-w.write_text(s.replace("CACHE_PREFIX + '510'","CACHE_PREFIX + '526'").replace("'./index.html'","'./index.html','./smart-farm-assistant.js'"))
+assert s.count("CACHE_PREFIX + '510'")==1 and s.count("const CORE = ['./','./index.html',")==1
+w.write_text(s.replace("CACHE_PREFIX + '510'","CACHE_PREFIX + '526'").replace("const CORE = ['./','./index.html',","const CORE = ['./','./index.html','./smart-farm-assistant.js',",1))
 print("LIVE integration installed on candidate branch; original auth and farm connection preserved.")
