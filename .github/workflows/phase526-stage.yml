@@ -1,0 +1,27 @@
+name: Phase 52.6 LIVE candidate only
+on:
+  push:
+    branches: [phase-52-6-smart-assistant-integration]
+permissions:
+  contents: write
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/phase-52-6-smart-assistant-integration'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and integrate
+        run: |
+          node --check smart-farm-assistant.js
+          node tests/test-smart-farm-assistant.cjs
+          python tools/phase526_apply.py
+          node --check service-worker.js
+          git diff --check
+      - name: Commit only to integration branch
+        run: |
+          test "$(git branch --show-current)" = phase-52-6-smart-assistant-integration
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html service-worker.js
+          git commit -m "Integrate Phase 52.6 into LIVE candidate only"
+          git push origin HEAD:refs/heads/phase-52-6-smart-assistant-integration
