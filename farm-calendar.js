@@ -1,4 +1,4 @@
-/* FlockVault LIVE Phase 54.2A — interactive farm calendar; reservations integration pending. */
+/* FlockVault Phase 54.2B — interactive farm calendar and pickup scheduling. */
 (function(root){
 'use strict';
 const DAY=86400000, LIMIT=20000, PAGE=500, TYPES=['hatch','health','chore','feed','bird'];
@@ -75,7 +75,6 @@ function init(get,source,doc=root.document){
  const el=(t,s)=>{const e=doc.createElement(t);if(s!==undefined)e.textContent=String(s);return e};
  const say=s=>$('Status').textContent=s;
  const manager=()=>get()?.manager===true&&!!identity;
- const pickupEnabled=()=>false; // LIVE reservations are not installed. Never query the table.
  let pendingCreate=null;
  const actionSay=t=>$('ActionStatus').textContent=t;
  function resetForm(){pendingCreate=null;$('NewForm').reset();$('NewDate').value=selected;$('NewBox').open=false;}
@@ -87,15 +86,30 @@ function init(get,source,doc=root.document){
   $('Month').value=month;$('Refresh').disabled=busy||!identity;
   $('Prev').disabled=!identity||moveMonth(month,-1)===month;$('Next').disabled=!identity||moveMonth(month,1)===month;$('Today').disabled=!identity;
   $('NewBox').hidden=!manager();$('NewFields').disabled=busy||!manager()||!rows;for(const button of panel.querySelectorAll('.fv54-write'))button.disabled=busy||!manager();
-  $('PickupOption').hidden=true;$('PickupOption').disabled=true;$('PickupLegend').hidden=true;
-  if(!pickupEnabled()&&$('Filter').value==='pickup')$('Filter').value='all';
+  $('PickupOption').hidden=!manager();$('PickupOption').disabled=!manager();$('PickupLegend').hidden=!manager();
+  if(!manager()&&$('Filter').value==='pickup')$('Filter').value='all';
  }
- const filtered=a=>($('Filter').value==='all'||a.category===$('Filter').value)&&(pickupEnabled()||a.category!=='pickup');
+ const filtered=a=>($('Filter').value==='all'||a.category===$('Filter').value)&&(manager()||a.category!=='pickup');
  function card(a,host){const box=el('article');box.className='fv54-event';
   box.append(el('strong',a.kind+' · '+a.title));const when=a.date?(a.days<0?labelDate(a.date)+' · '+Math.abs(a.days)+' day(s) overdue':a.days===0?'Today':labelDate(a.date)):'Pickup date not set';
   const p=el('p',when);if(a.days<0)p.className='fv54-overdue';box.append(p,el('p',a.detail));
   if(a.status==='ready')p.classList.add('fv54-ready');
   const link=sourcePanel(a);if(link&&(link[0]!=='financePanel'||manager())&&(link[0]!=='salesPanel'||manager())){const b=el('button',link[1]);b.type='button';b.className='secondary';b.onclick=()=>{if(scope(get())!==identity||get()?.api!==client)return;if(typeof root.fv46Navigate==='function'){root.fv46Navigate(link[0]);if(a.source==='legacy-task')doc.getElementById('fv431Panel')?.scrollIntoView?.({block:'start'});}};box.append(b)}
+  if(manager()&&a.category==='pickup'&&root.fv542bPickup){
+   const order=orders.find(o=>String(o.id)===a.id);
+   if(order?.updated_at){
+    const edit=el('details'),summary=el('summary','Change pickup date'),form=el('form'),label=el('label','Pickup date'),input=el('input');
+    input.type='date';input.min='1900-01-01';input.max='2099-12-31';input.value=a.date||'';label.append(input);form.append(label);
+    const save=el('button','Save pickup date'),clear=el('button','Date TBD');save.type='submit';clear.type='button';save.className=clear.className='fv54-write';save.disabled=clear.disabled=busy;
+    const change=day=>{
+     if(busy||!manager()||!root.fv542bPickup.pickupDay(day)){actionSay('Choose a valid date or Date TBD.');return;}
+     if(day===null&&!root.confirm('Set pickup date to TBD? The order and payments remain unchanged.'))return;
+     void mutate(guard=>root.fv542bPickup.reschedulePickup(guard,order,day),()=>{if(day){month=day.slice(0,7);selected=day;modelKey='';$('Filter').value='pickup';$('View').value='day';}});
+    };
+    form.onsubmit=e=>{e.preventDefault();if(!input.value){actionSay('Choose a date or Date TBD.');return;}change(input.value)};
+    clear.onclick=()=>change(null);form.append(save,clear,el('p','Confirm the new date with your customer.'));edit.append(summary,form);box.append(edit);
+   }
+  }
   // A saved daily or legacy chore occurrence can be completed, never an automatically derived hatch, maintenance or inventory event.
   if(manager()&&a.date&&a.date<=today&&['daily-chore','legacy-task'].includes(a.source)){
    const b=el('button','Mark complete');b.className='fv54-write';b.type='button';b.disabled=busy;const id=String(a.id).slice(0,-(a.date.length+1));
@@ -118,8 +132,8 @@ function init(get,source,doc=root.document){
    $('AgendaTitle').textContent=whole?new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(model.start+'T00:00:00Z'))+' agenda':labelDate(selected);
    renderList($('Agenda'),shown,'No open items '+(whole?'this month.':'for this day.'));
    const late=model.overdue.filter(filtered);$('OverdueTitle').textContent='Overdue items ('+late.length+')';renderList($('Overdue'),late,'No overdue items in this view.');
-   const undated=model.undated.filter(filtered);$('UndatedBox').hidden=true;$('UndatedTitle').textContent='Pickups without a scheduled date ('+undated.length+')';renderList($('Undated'),undated,'All open pickups have a date.');
-   say(events.length+' open item(s) this month · '+'Customer pickups are not connected in LIVE yet. '+'Last refreshed '+new Date(loadedAt).toLocaleTimeString()+'.');
+   const undated=model.undated.filter(filtered);$('UndatedBox').hidden=!manager()||orderError||!['all','pickup'].includes($('Filter').value);$('UndatedTitle').textContent='Pickups without a scheduled date ('+undated.length+')';renderList($('Undated'),undated,'All open pickups have a date.');
+   say(events.length+' open item(s) this month · '+(manager()?(orderError?'Pickup information unavailable. Refresh to retry.':'Includes saved pickups. '):'Pickup details are private to managers. ')+'Last refreshed '+new Date(loadedAt).toLocaleTimeString()+'.');
   }catch(e){say('Calendar could not be displayed: '+(e.message||String(e)));$('Grid').replaceChildren();$('Agenda').replaceChildren();$('Overdue').replaceChildren();$('Undated').replaceChildren();model=null;modelKey='';$('OverdueTitle').textContent='Overdue items';$('UndatedTitle').textContent='Pickups without a scheduled date';$('UndatedBox').hidden=true}
  }
  // Existing Assistant helpers re-read the source, verify the user and manager role,
@@ -149,7 +163,7 @@ function init(get,source,doc=root.document){
   try{
    const auth=await b.api.auth.getUser();if(!current(b,g))return;if(auth.error||auth.data?.user?.id!==b.me.id)throw Error('Session could not be verified. Sign in again.');
    const jobs=[pageAll(b,'farm_records','id,farm_id,record_type,payload,created_at',q=>q.in('record_type',TYPES),()=>current(b,g)),
-    Promise.resolve([])];
+    b.manager===true?pageAll(b,'fv_sales_reservations','id,farm_id,description,quantity,status,pickup_date,updated_at',q=>q.in('status',['reserved','ready']),()=>current(b,g)):Promise.resolve([])];
    const [r,o]=await Promise.allSettled(jobs);if(!current(b,g))return;if(r.status!=='fulfilled')throw r.reason;
    rows=r.value;orders=o.status==='fulfilled'?o.value:[];orderError=o.status==='rejected';loadedAt=Date.now();draw();
   }catch(e){if(current(b,g)){clearData();say('Unable to load saved calendar: '+(e.message||String(e)))}}
@@ -169,6 +183,7 @@ function init(get,source,doc=root.document){
   else if(visible&&rows&&!busy&&JSON.stringify(readPrefs())!==settingsKey){modelKey='';draw()}
   wasVisible=visible;
  }
+ root.addEventListener?.('fv:pickup-rescheduled',()=>{if(wasVisible&&!busy&&manager())void refresh()});
  sync();return {sync,refresh};
 }
 if(typeof module==='object'&&module.exports)module.exports={monthBounds,moveMonth,calendarModel,scope,pageAll,sourcePanel,init};
