@@ -1,0 +1,61 @@
+<section class="panel fv46off" id="fv54CalendarPanel" hidden aria-labelledby="fv54Title">
+  <style>
+    #fv54CalendarPanel[hidden],#fv54CalendarPanel [hidden]{display:none!important}
+    #fv54CalendarPanel .fv54-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin:12px 0}
+    #fv54CalendarPanel .fv54-controls button{width:auto;min-height:44px;flex:0 1 auto}
+    #fv54CalendarPanel .fv54-controls label{flex:1 1 135px;min-width:0}
+    #fv54CalendarPanel .fv54-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:100%}
+    #fv54CalendarPanel .fv54-weekday{font-size:.78rem;font-weight:700;text-align:center;padding:4px 0;color:#49634f}
+    #fv54CalendarPanel .fv54-day{box-sizing:border-box;width:100%;min-width:0;min-height:60px;margin:0;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;border:1px solid #b8c6b6;border-radius:8px;background:#f7faf5;color:#263e2c;text-align:center;line-height:1.15}
+    #fv54CalendarPanel .fv54-day[aria-current="date"]{border:2px solid #356949}
+    #fv54CalendarPanel .fv54-day[aria-pressed="true"]{background:#e1eddf;border:2px solid #294b39;box-shadow:inset 0 0 0 1px #294b39}
+    #fv54CalendarPanel .fv54-day:focus-visible{outline:3px solid #315b40;outline-offset:2px}
+    #fv54CalendarPanel .fv54-dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:100%}
+    #fv54CalendarPanel .fv54-dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+    #fv54CalendarPanel .fv54-dot.pickup{background:#a26332}
+    #fv54CalendarPanel .fv54-dot.hatch{background:#697da2}
+    #fv54CalendarPanel .fv54-dot.chore{background:#46714d}
+    #fv54CalendarPanel .fv54-dot.reminder{background:#8b6795}
+    #fv54CalendarPanel .fv54-count{font-size:.72rem;color:#3f5646;font-weight:600}
+    #fv54CalendarPanel .fv54-legend{display:flex;flex-wrap:wrap;gap:8px 15px;font-size:.85rem;margin:7px 0}
+    #fv54CalendarPanel .fv54-legend span{display:inline-flex;align-items:center;gap:5px}
+    #fv54CalendarPanel .fv54-list{display:grid;gap:8px;margin:10px 0}
+    #fv54CalendarPanel .fv54-event{border:1px solid #bccbb7;border-radius:10px;padding:10px;overflow-wrap:anywhere;min-width:0}
+    #fv54CalendarPanel .fv54-event p{margin:4px 0}
+    #fv54CalendarPanel .fv54-event button{width:auto;margin:6px 0 0;min-height:40px}
+    #fv54CalendarPanel .fv54-overdue{color:#9c3a27;font-weight:700}
+    #fv54CalendarPanel .fv54-ready{color:#315c37;font-weight:700}
+    #fv54CalendarPanel details{margin:12px 0;border:1px solid #bccbb7;border-radius:10px;padding:10px}
+    #fv54CalendarPanel summary{font-weight:700;cursor:pointer;min-height:32px}
+    @media(min-width:800px){#fv54CalendarPanel .fv54-day{min-height:76px;padding:8px 4px}}
+  </style>
+  <h2 id="fv54Title">📅 Farm Calendar</h2>
+  <p class="muted small">Open farm tasks and incubation deadlines from your saved records. Customer pickups are not connected in LIVE yet. This calendar does not change records or send notifications.</p>
+  <div class="fv54-controls">
+    <button id="fv54Prev" type="button" class="secondary" aria-label="Previous month">‹ Previous</button>
+    <button id="fv54Today" type="button" class="secondary">Today</button>
+    <button id="fv54Next" type="button" class="secondary" aria-label="Next month">Next ›</button>
+    <label>Month<input id="fv54Month" type="month"></label>
+    <button id="fv54Refresh" type="button">Refresh calendar</button>
+  </div>
+  <div class="fv54-controls">
+    <label>Show<select id="fv54Filter"><option value="all">All activities</option><option value="chore">Chores</option><option value="hatch">Incubation</option><option value="reminder">Farm reminders</option><option value="pickup" id="fv54PickupOption">Pickups</option></select></label>
+    <label>Agenda<select id="fv54View"><option value="day">Selected day</option><option value="month">Whole month</option></select></label>
+  </div>
+  <p id="fv54Status" role="status" aria-live="polite">Sign in to view your calendar.</p>
+  <div class="fv54-legend" aria-label="Event types">
+    <span><i class="fv54-dot chore"></i> Chores</span><span><i class="fv54-dot hatch"></i> Incubation</span><span><i class="fv54-dot reminder"></i> Reminders</span><span id="fv54PickupLegend"><i class="fv54-dot pickup"></i> Pickups</span>
+  </div>
+  <div id="fv54Grid" class="fv54-calendar" role="group" aria-label="Monthly farm calendar"></div>
+  <h3 id="fv54AgendaTitle">Select a day</h3>
+  <div id="fv54Agenda" class="fv54-list"></div>
+  <details id="fv54OverdueBox">
+    <summary id="fv54OverdueTitle">Overdue items</summary>
+    <div id="fv54Overdue" class="fv54-list"></div>
+    <p class="muted small">Recurring chores and tasks are reviewed for the previous 14 days. Older individual deadlines remain listed when still open.</p>
+  </details>
+  <details id="fv54UndatedBox" hidden>
+    <summary id="fv54UndatedTitle">Pickups without a scheduled date</summary>
+    <div id="fv54Undated" class="fv54-list"></div>
+  </details>
+</section>
