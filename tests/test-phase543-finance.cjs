@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const source=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const start=source.indexOf('function fSale(r){'),end=source.indexOf('function fRecords(){',start);
+assert(start>=0&&end>start,'integrated finance classifiers');
+const {fSale,fExpense}=new Function('fParseMoney',source.slice(start,end)+';return {fSale,fExpense};')(()=>null);
+const sale=(p)=>({id:'sale',payload:{sale_date:'2026-12-17',amount_cents:2500,description:'Synthetic',...p}});
+const expense=(p)=>({id:'expense',payload:{purchase_date:'2026-12-17',amount_cents:500,category:'Trade cash paid',...p}});
+assert.equal(fSale(sale({})).type,'sale');
+assert.equal(fSale(sale({transaction_kind:'trade',amount_cents:100})).type,'trade_cash_in');
+assert.equal(fExpense(expense({fv_trade_cash_out_id:'qa-trade',receipt_vault:false})).type,'trade_cash_out');
+assert.equal(fExpense(expense({fv_trade_cash_out_id:'qa-trade',receipt_vault:false,voided:true})),null);
+assert.equal(fExpense(expense({receipt_vault:false})),null);
+assert.equal(fExpense(expense({receipt_vault:true})).type,'receipt_expense');
+assert(source.includes("r.payload?.transaction_kind!=='trade'||Number(r.payload?.amount_cents)>0"),'zero cash trades excluded from finance income rows');
+assert(source.includes("r.type==='sale'||r.type==='trade_cash_in'")&&source.includes("r.type==='receipt_expense'||r.type==='trade_cash_out'"),'cash-flow report includes only actual trade cash');
+assert(source.includes("saleRecords=(data||[]).filter(r=>r.payload?.transaction_kind!=='trade')"),'direct sale table omits trades');
+console.log('PASS: exact LIVE financial classifier, real trade cash in/out, voided cash excluded, receipt vault and sale history preserved');
