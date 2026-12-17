@@ -1,0 +1,22 @@
+<div id="fv533OwnerBackup" class="card" hidden>
+    <h3>Farm data backup</h3>
+    <p>Includes flock records, sales, pricing catalog, customers, reservations, payments and refunds, captured together in one database snapshot.</p>
+    <button id="fv533Export" type="button">⬇️ Download farm data backup</button>
+    <p id="fv533ExportStatus" role="status" aria-live="polite">Owner or manager access required.</p>
+  </div>
+  
+  <div id="fv533VerifyPanel" class="card" style="margin-top:14px">
+    <h3>🛡️ Verify backup &amp; review recovery</h3>
+    <p>Select a JSON backup to check its checksum, totals, and linked sales records. The file is read on this device only.</p>
+    <label for="fv533VerifyFile"><strong>Choose backup JSON</strong></label>
+    <input id="fv533VerifyFile" type="file" accept=".json,application/json" style="max-width:100%;margin:8px 0">
+    <p id="fv533VerifyStatus" role="status" aria-live="polite">No backup selected.</p>
+    <div id="fv533VerifyDetails" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+    <button id="fv533Compare" type="button" disabled>Compare with my current farm</button>
+    <button id="fv533Clear" type="button" disabled>Clear selected backup</button>
+    <p id="fv533ReviewStatus" role="status" aria-live="polite"></p>
+    <div id="fv533Review" style="overflow-x:auto"></div>
+    <button id="fv533ReviewExport" type="button" disabled>Download recovery review</button>
+  </div>
+  <p class="muted"><strong>Important:</strong> Photo record references are included, but stored image files, sign-in accounts, memberships and other system data are not included. Save both the farm data backup and the farm records + attachments backup below for complete coverage of farm records, sales data and attached files. Neither backup includes sign-in accounts or system settings. Recovery review never writes, restores or deletes records.</p>
+

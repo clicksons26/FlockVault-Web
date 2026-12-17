@@ -1,0 +1,161 @@
+<section id="fv53SalesCenter" class="card" style="margin:14px 0;padding:16px;border:1px solid #a5bca5" hidden aria-labelledby="fv53Title">
+  <style>
+    #fv53SalesCenter h3,#fv53SalesCenter h4{margin:0 0 12px}
+    #fv53SalesCenter .fv53-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+    #fv53SalesCenter .fv53-toolbar label{flex:1;min-width:145px}
+    #fv53SalesCenter .fv53-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+    #fv53SalesCenter .fv53-metric{background:#f4f7f1;border:1px solid #dde8d7;border-radius:10px;padding:12px}
+    #fv53SalesCenter .fv53-metric span{font-size:.8rem;display:block;color:#526552}
+    #fv53SalesCenter .fv53-metric strong{display:block;font-size:1.28rem;overflow-wrap:anywhere;margin-top:4px}
+    #fv53SalesCenter .fv53-divider{border:0;border-top:1px solid #dce5d8;margin:18px 0}
+    #fv53SalesCenter .fv53-item{padding:10px 0;border-bottom:1px solid #e1e9de}
+    #fv53SalesCenter .fv53-item-title{font-weight:bold;overflow-wrap:anywhere}
+    #fv53SalesCenter .fv53-item p{margin:.35rem 0;overflow-wrap:anywhere}
+    #fv53SalesCenter .fv53-actions{display:flex;gap:6px;flex-wrap:wrap}
+    #fv53SalesCenter .fv53-actions button{width:auto;margin:3px 0}
+    #fv53SalesCenter [hidden]{display:none!important}
+    #fv53SalesCenter .fv53-error{color:#912a1f}
+    #fv53SalesCenter .fv53-quote{padding:12px;background:#ecf3e7;border-radius:8px;margin:8px 0}
+  </style>
+  <h3 id="fv53Title">Farm Sales Center · Phase 53.1</h3>
+  <div class="fv53-toolbar">
+    <label>Sales month<input type="month" id="fv53Month"></label>
+    <button type="button" id="fv53Refresh" class="secondary">Refresh sales &amp; catalog</button>
+  </div>
+  <div class="fv53-metrics" aria-label="Recorded actual sales">
+    <div class="fv53-metric"><span>Gross sales income</span><strong id="fv53Income">—</strong></div>
+    <div class="fv53-metric"><span>Completed sales</span><strong id="fv53Count">—</strong></div>
+    <div class="fv53-metric"><span>Birds sold (recorded quantity)</span><strong id="fv53BirdQty">—</strong></div>
+    <div class="fv53-metric"><span>Eggs sold (recorded quantity)</span><strong id="fv53EggQty">—</strong></div>
+  </div>
+  <p id="fv53SalesStatus" class="muted small" role="status" aria-live="polite">Sign in to load recorded sales.</p>
+  <hr class="fv53-divider">
+  <h4>Pricing catalog</h4>
+  <p class="muted small">Save your own prices for birds, eggs, and other products. A catalog price does not create a sale or change inventory.</p>
+  <form id="fv53CatalogForm">
+    <div class="grid">
+      <label>Product name<input id="fv53Name" required maxlength="120" placeholder="e.g. Black Copper Marans chicks"></label>
+      <label>Category<select id="fv53Category"><option value="bird">Birds</option><option value="eggs">Eggs</option><option value="other">Other farm products</option></select></label>
+      <label>Pieces per priced pack<input id="fv53PackQty" type="number" required min="1" max="100000" step="1" value="1"></label>
+      <label>Pack label<input id="fv53PackLabel" maxlength="40" required value="each" placeholder="each or dozen"></label>
+      <label>Price per pack (USD)<input id="fv53Price" type="number" inputmode="decimal" step="0.01" min="0.01" max="9999999.99" required placeholder="15.00"></label>
+    </div>
+    <p class="muted small">For a dozen eggs: pieces = 12, label = dozen, price = your price for all twelve.</p>
+    <label>Notes (optional)<textarea id="fv53Notes" maxlength="500" rows="2"></textarea></label>
+    <div class="fv53-actions"><button type="submit" id="fv53Save">Save catalog item</button><button type="button" class="secondary" id="fv53Cancel" hidden>Cancel edit</button></div>
+  </form>
+  <p id="fv53CatalogStatus" role="status" aria-live="polite"></p>
+  <label><input type="checkbox" id="fv53ShowArchived"> Show archived items</label>
+  <div id="fv53CatalogRows"></div>
+  <hr class="fv53-divider">
+  <h4>Prepare a sale from your catalog</h4>
+  <div class="grid">
+    <label>Product<select id="fv53QuoteItem"><option value="">Choose a catalog item</option></select></label>
+    <label>Number of packs<input id="fv53QuotePacks" type="number" min="1" max="100000" step="1" value="1"></label>
+  </div>
+  <p class="fv53-quote" id="fv53Quote" role="status">Choose a product to calculate the sale total.</p>
+  <button type="button" id="fv53Fill" disabled>Fill sale form below</button>
+  <p class="muted small">This is a draft only. Check the quantity, select any registered birds, and choose Actual sale only after the real transaction is completed. No payment is collected by FlockVault.</p>
+</section>
+<section id="fv532" class="card" hidden>
+  <style>
+  #fv532[hidden],#fv532 [hidden]{display:none!important}
+  #fv532 .fv532-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
+  #fv532 .fv532-stat{border:1px solid #829582;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+  #fv532 .fv532-stat strong{display:block;font-size:1.25rem;margin-top:5px}
+  #fv532 .fv532-row{border:1px solid #829582;border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+  #fv532 .fv532-row h4{margin:0 0 7px}
+  #fv532 .fv532-actions{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+  #fv532 .fv532-actions button{width:auto;flex:0 1 auto;min-height:44px}
+  #fv532 .fv532-notice{font-weight:600}
+  #fv532 .fv532-error{color:#b45309}
+  #fv532 .fv532-birds{max-height:200px;overflow:auto;border:1px solid #829582;border-radius:8px;padding:8px}
+  #fv532 .fv532-birds label{display:flex;gap:8px;align-items:center;margin:6px 0}
+  #fv532 .fv532-birds input{width:auto}
+  </style>
+  <h3>📋 Customers &amp; Reservations</h3>
+  <p class="muted small">Private to farm owners and managers. Record real deposits and pickups; payments are logged here, not collected by FlockVault. Only completed pickups count as sales.</p>
+  <div class="fv532-summary">
+    <div class="fv532-stat">Open reservations<strong id="fv532Open">—</strong></div>
+    <div class="fv532-stat">Ready for pickup<strong id="fv532Ready">—</strong></div>
+    <div class="fv532-stat">Deposits / payments held<strong id="fv532Held">—</strong></div>
+    <div class="fv532-stat">Remaining balances<strong id="fv532Due">—</strong></div>
+    <div class="fv532-stat">Refunds due after voids<strong id="fv532Refund">—</strong></div>
+  </div>
+  <button type="button" class="secondary" id="fv532Refresh">Refresh reservations &amp; customers</button>
+  <p role="status" aria-live="polite" id="fv532Status" class="fv532-notice"></p>
+  <button type="button" class="secondary" id="fv532Resolve" hidden>Clear reviewed, unconfirmed request</button>
+  <details id="fv532Directory" open>
+    <summary><b>Customer directory</b></summary>
+    <form id="fv532CustomerForm">
+      <div class="grid">
+        <label>Customer name<input id="fv532Name" required maxlength="120" autocomplete="off"></label>
+        <label>Phone (optional)<input id="fv532Phone" type="tel" maxlength="80" autocomplete="off"></label>
+        <label>Email (optional)<input id="fv532Email" type="email" maxlength="254" autocomplete="off"></label>
+      </div>
+      <label>Private notes<textarea id="fv532CustomerNotes" maxlength="1000" rows="2"></textarea></label>
+      <div class="fv532-actions"><button type="submit" id="fv532CustomerSave">Add customer</button><button type="button" class="secondary" id="fv532CustomerCancel" hidden>Cancel edit</button></div>
+    </form>
+    <label>Search customers<input id="fv532Search" type="search" placeholder="Name, phone, email"></label>
+    <label><input id="fv532Archived" type="checkbox"> Include archived customers</label>
+    <div id="fv532Customers"></div>
+  </details>
+  <hr>
+  <h4>New reservation</h4>
+  <form id="fv532OrderForm">
+    <label>Customer<select id="fv532Customer" required><option value="">Choose customer</option></select></label>
+    <div class="grid">
+      <label>Pricing catalog (optional)<select id="fv532Catalog"><option value="">Custom reservation</option></select></label>
+      <label>Packs<input id="fv532Packs" type="number" min="1" max="100000" step="1" value="1"></label>
+    </div>
+    <button type="button" class="secondary" id="fv532Quote">Use catalog price</button>
+    <label>Product / description<input id="fv532Description" maxlength="160" required placeholder="e.g. Black Copper Marans chicks"></label>
+    <div class="grid">
+      <label>Category<select id="fv532Category"><option value="bird">Birds</option><option value="eggs">Eggs</option><option value="other">Other</option></select></label>
+      <label>Pieces / birds / eggs<input id="fv532Quantity" type="number" min="1" max="100000" step="1" required value="1"></label>
+      <label>Total agreed price ($)<input id="fv532Total" type="number" step=".01" min=".01" required inputmode="decimal"></label>
+      <label>Pickup date (optional)<input id="fv532Pickup" type="date"></label>
+    </div>
+    <label>Order notes<textarea id="fv532Notes" maxlength="1000" rows="2"></textarea></label>
+    <button type="submit" id="fv532Create">Create reservation</button>
+    <p class="muted small">Reservations are commitments, not inventory holds. Check availability before promising birds or eggs.</p>
+  </form>
+  <hr>
+  <h4>Reservation list</h4>
+  <label>Show<select id="fv532Filter"><option value="open">Open &amp; ready</option><option value="all">All reservations</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="voided">Voided / refunds</option></select></label>
+  <div id="fv532Orders"></div>
+  <section class="fv532-row" id="fv532Detail" hidden>
+    <h4 id="fv532DetailTitle"></h4><p id="fv532DetailBalance"></p>
+    <div id="fv532History"></div>
+    <form id="fv532RescheduleForm" hidden>
+      <h4>Pickup schedule</h4>
+      <p id="fv532CurrentPickup"></p>
+      <label>New pickup date<input id="fv532RescheduleDate" type="date" min="1900-01-01" max="2099-12-31"></label>
+      <div class="fv532-actions"><button type="submit" id="fv532RescheduleSave">Save pickup date</button><button type="button" class="secondary" id="fv532RescheduleClear">Date TBD</button></div>
+      <p class="muted small">Date changes do not change payments, quantities, inventory, or reservation status. Contact your customer to confirm the new date.</p>
+    </form>
+    <form id="fv532PaymentForm">
+      <h4>Log money received or refunded</h4>
+      <div class="grid">
+        <label>Type<select id="fv532Kind"><option value="payment">Payment / deposit received</option><option value="refund">Refund actually issued</option></select></label>
+        <label>Amount ($)<input id="fv532Amount" type="number" min=".01" step=".01" required inputmode="decimal"></label>
+        <label>Date<input type="date" id="fv532PaymentDate" required></label>
+        <label>Method<select id="fv532Method"><option value="cash">Cash</option><option value="card">Card</option><option value="transfer">Transfer</option><option value="check">Check</option><option value="other">Other</option><option value="not_recorded">Not recorded</option></select></label>
+      </div>
+      <label>Notes<textarea id="fv532PaymentNotes" maxlength="500" rows="2"></textarea></label>
+      <button type="submit" id="fv532SavePayment">Save payment entry</button>
+    </form>
+    <form id="fv532CompleteForm" hidden>
+      <h4>Complete actual pickup</h4>
+      <p class="muted small">This creates one actual sale. Selected registered birds move to Sold; unregistered birds and eggs do not automatically change stock.</p>
+      <label>Actual pickup date<input id="fv532SaleDate" type="date" required></label>
+      <div id="fv532BirdSection" hidden>
+        <label>Search active registered birds<input id="fv532BirdSearch" type="search" placeholder="Name or tag"></label>
+        <div class="fv532-birds" id="fv532Birds"></div>
+        <p id="fv532BirdCount"></p>
+      </div>
+      <button type="submit" id="fv532Complete">Confirm completed sale</button>
+    </form>
+    <div class="fv532-actions"><button type="button" class="secondary" id="fv532CloseDetail">Close reservation</button></div>
+  </section>
+</section>
