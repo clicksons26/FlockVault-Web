@@ -1,4 +1,4 @@
-/* FlockVault LIVE Phase 54.1 — read-only farm calendar; reservations integration pending. */
+/* FlockVault LIVE Phase 54.2A — interactive farm calendar; reservations integration pending. */
 (function(root){
 'use strict';
 const DAY=86400000, LIMIT=20000, PAGE=500, TYPES=['hatch','health','chore','feed','bird'];
@@ -76,12 +76,17 @@ function init(get,source,doc=root.document){
  const say=s=>$('Status').textContent=s;
  const manager=()=>get()?.manager===true&&!!identity;
  const pickupEnabled=()=>false; // LIVE reservations are not installed. Never query the table.
+ let pendingCreate=null;
+ const actionSay=t=>$('ActionStatus').textContent=t;
+ function resetForm(){pendingCreate=null;$('NewForm').reset();$('NewDate').value=selected;$('NewBox').open=false;}
+ async function uuidFor(input){const bytes=new Uint8Array(await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(input)));bytes[6]=(bytes[6]&15)|128;bytes[8]=(bytes[8]&63)|128;const h=Array.from(bytes.slice(0,16),x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
  function readPrefs(){try{const b=get(),id=String(b.ctx.farm_id)+'|'+String(b.me.id);return source.prefs(JSON.parse(root.localStorage.getItem('flockvault.528.'+String(root.location.pathname||'')+'.'+id)))}
  catch{return source.prefs({})}}
  function clearData(){rows=null;orders=[];orderError=false;model=null;modelKey='';$('Grid').replaceChildren();$('Agenda').replaceChildren();$('Overdue').replaceChildren();$('Undated').replaceChildren();$('AgendaTitle').textContent='Select a day';$('OverdueTitle').textContent='Overdue items';$('UndatedTitle').textContent='Pickups without a scheduled date';$('UndatedBox').hidden=true;$('OverdueBox').open=false;$('UndatedBox').open=false}
  function buttons(){
   $('Month').value=month;$('Refresh').disabled=busy||!identity;
   $('Prev').disabled=!identity||moveMonth(month,-1)===month;$('Next').disabled=!identity||moveMonth(month,1)===month;$('Today').disabled=!identity;
+  $('NewBox').hidden=!manager();$('NewFields').disabled=busy||!manager()||!rows;for(const button of panel.querySelectorAll('.fv54-write'))button.disabled=busy||!manager();
   $('PickupOption').hidden=true;$('PickupOption').disabled=true;$('PickupLegend').hidden=true;
   if(!pickupEnabled()&&$('Filter').value==='pickup')$('Filter').value='all';
  }
@@ -91,6 +96,11 @@ function init(get,source,doc=root.document){
   const p=el('p',when);if(a.days<0)p.className='fv54-overdue';box.append(p,el('p',a.detail));
   if(a.status==='ready')p.classList.add('fv54-ready');
   const link=sourcePanel(a);if(link&&(link[0]!=='financePanel'||manager())&&(link[0]!=='salesPanel'||manager())){const b=el('button',link[1]);b.type='button';b.className='secondary';b.onclick=()=>{if(scope(get())!==identity||get()?.api!==client)return;if(typeof root.fv46Navigate==='function'){root.fv46Navigate(link[0]);if(a.source==='legacy-task')doc.getElementById('fv431Panel')?.scrollIntoView?.({block:'start'});}};box.append(b)}
+  // A saved daily or legacy chore occurrence can be completed, never an automatically derived hatch, maintenance or inventory event.
+  if(manager()&&a.date&&a.date<=today&&['daily-chore','legacy-task'].includes(a.source)){
+   const b=el('button','Mark complete');b.className='fv54-write';b.type='button';b.disabled=busy;const id=String(a.id).slice(0,-(a.date.length+1));
+   b.onclick=()=>{if(busy||!manager()||!root.confirm('Mark '+a.title+' complete for '+a.date+'?'))return;void mutate((guard,key)=>source.completeChore(guard,key,id,a.date,uuidFor,localDay(),a.source==='legacy-task'));};box.append(b);
+  }
   host.append(box);
  }
  function renderList(host,items,empty){host.replaceChildren();if(!items.length){host.append(el('p',empty));return}for(const a of items.slice(0,150))card(a,host);if(items.length>150)host.append(el('p','Showing 150 of '+items.length+' items. Change the month or activity filter.'))}
@@ -112,6 +122,26 @@ function init(get,source,doc=root.document){
    say(events.length+' open item(s) this month · '+'Customer pickups are not connected in LIVE yet. '+'Last refreshed '+new Date(loadedAt).toLocaleTimeString()+'.');
   }catch(e){say('Calendar could not be displayed: '+(e.message||String(e)));$('Grid').replaceChildren();$('Agenda').replaceChildren();$('Overdue').replaceChildren();$('Undated').replaceChildren();model=null;modelKey='';$('OverdueTitle').textContent='Overdue items';$('UndatedTitle').textContent='Pickups without a scheduled date';$('UndatedBox').hidden=true}
  }
+ // Existing Assistant helpers re-read the source, verify the user and manager role,
+ // and use a stable completion ID. No direct calendar writes or alternate ledger.
+ async function mutate(fn,onSuccess){
+  const b=get();if(busy||!rows||!manager()||scope(b)!==identity||b.api!==client)return;
+  const g=++epoch,key=String(b.ctx.farm_id)+'|'+String(b.me.id),guard=()=>current(b,g)?get():null;busy=true;buttons();actionSay('Saving…');
+  try{const message=await fn(guard,key);if(!current(b,g))return;if(onSuccess)onSuccess();actionSay(message||'Saved.');}
+  catch(e){if(current(b,g))actionSay((e.message||String(e))+' Refresh before retrying if the result is uncertain.');}
+  finally{if(current(b,g)){busy=false;buttons();void refresh();}}
+ }
+ $('NewForm').addEventListener('submit',e=>{
+  e.preventDefault();if(busy||!rows||!manager())return;
+  let p,signature,id;try{
+   p=source.reminderPayload($('NewKind').value,$('NewTitle').value,$('NewArea').value,$('NewDate').value,$('NewRepeat').value,$('NewRoutine').value);
+   if(!monthValid(p.start_date.slice(0,7)))throw Error('Choose a reminder date between 1900 and 2099.');
+   signature=JSON.stringify(p);if(!pendingCreate||pendingCreate.signature!==signature)pendingCreate={signature,id:root.crypto.randomUUID()};
+   id=pendingCreate.id;
+  }catch(error){actionSay(error.message||String(error));return;}
+  void mutate((guard,key)=>source.saveReminder(guard,key,p,id),()=>{month=p.start_date.slice(0,7);selected=p.start_date;modelKey='';$('Filter').value='all';$('View').value='day';resetForm();});
+ });
+ $('NewBox').addEventListener('toggle',()=>{if($('NewBox').open&&!$('NewTitle').value&&!pendingCreate)$('NewDate').value=selected;});
  let loadedAt=0;
  async function refresh(){
   const b=get();if(scope(b)!==identity||!identity||b.api!==client||busy)return;
@@ -131,7 +161,7 @@ function init(get,source,doc=root.document){
  $('Filter').onchange=draw;$('View').onchange=draw;
  function sync(){
   const b=get(),id=scope(b),now=localDay(),priorIdentity=identity,priorClient=client;
-  if(id!==identity||b?.api!==client){identity=id;client=b?.api;epoch++;busy=false;wasVisible=false;clearData();today=now;selected=today;month=today.slice(0,7);$('Filter').value='all';$('View').value='day';say(id?'Open Farm Calendar to load your saved activity.':'Sign in to view your calendar.')}
+  if(id!==identity||b?.api!==client){identity=id;client=b?.api;epoch++;busy=false;wasVisible=false;clearData();today=now;selected=today;month=today.slice(0,7);$('Filter').value='all';$('View').value='day';resetForm();actionSay('');say(id?'Open Farm Calendar to load your saved activity.':'Sign in to view your calendar.')}
   panel.hidden=!identity;if(id!==priorIdentity||b?.api!==priorClient)buttons();
   const visible=!!id&&panel.getClientRects().length>0;
   if(now!==today){today=now;modelKey='';if(visible&&rows)draw()}
