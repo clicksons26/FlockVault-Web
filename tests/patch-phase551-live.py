@@ -1,5 +1,5 @@
 from pathlib import Path
-import subprocess
+import subprocess, re
 root=Path(__file__).resolve().parent.parent
 index=root/'index.html';worker=root/'service-worker.js'
 assert subprocess.check_output(['git','hash-object',str(index)],text=True).strip()=='4b2436cd7ec13af9a4e70374bcbfc225352a829e'
@@ -11,7 +11,9 @@ def rep(a,b):
  h=h.replace(a,b,1)
 rep('<section class="panel" id="fvBackupPanel">',(root/'tests/phase551-quick-panel.html').read_text().strip()+'\n<section class="panel" id="fvBackupPanel">')
 rep('<script src="./task-center.js"></script>','<script src="./task-center.js"></script><script src="./quick-log.js"></script>')
-rep('<section class="panel hidden" id="commandCenter"><h2>🌿 Farm Command Center</h2>','<section class="panel hidden" id="commandCenter"><h2>🌿 Farm Command Center</h2><div class="card" id="fv551Dashboard" hidden><h3>Quick log</h3><div class="fv551-grid" id="fv551DashActions"></div><button type="button" id="fv551All">All quick log actions</button></div>')
+heads=list(re.finditer(r'<section\b[^>]*\bid="commandCenter"[^>]*>[\s\S]*?<h2\b[^>]*>.*?</h2>',h,re.S))
+assert len(heads)==1,'LIVE command center heading'
+rep(heads[0].group(),heads[0].group()+'<div class="card" id="fv551Dashboard" hidden><h3>Quick log</h3><div class="fv551-grid" id="fv551DashActions"></div><button type="button" id="fv551All">All quick log actions</button></div>')
 rep('<strong>FlockVault · Farm menu</strong><div id="fv46groups">','<strong>FlockVault · Farm menu</strong><button type="button" id="fv551Nav" hidden>✍️ Quick log</button><div id="fv46groups">')
 rep("Home:[['commandCenter','Dashboard'],","Home:[['commandCenter','Dashboard'],['fv551QuickPanel','Quick log'],")
 rep("const managerOnly=new Set(['fv550TaskPanel'","const managerOnly=new Set(['fv551QuickPanel','fv550TaskPanel'")
