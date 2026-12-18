@@ -13,7 +13,7 @@ rep('<section class="panel" id="fvBackupPanel">',(root/'tests/phase545-acquisiti
 rep('<script src="./egg-inventory.js"></script>','<script src="./egg-inventory.js"></script><script src="./acquisitions.js"></script>')
 rep('const fvBackupCenter=window.fvInitBackupCenter','const fvAcquisitions=window.fvInitAcquisitions?.(()=>({api,ctx,me,manager}),async b=>{if(b.ctx?.farm_id!==ctx?.farm_id||b.me?.id!==me?.id||b.api!==api)return;await refresh();if(b.ctx?.farm_id!==ctx?.farm_id||b.me?.id!==me?.id||b.api!==api)return;await rLoad();await fLoad();});\nconst fvBackupCenter=window.fvInitBackupCenter')
 rep('fvEggStock?.sync();fvBackupCenter?.sync();','fvEggStock?.sync();fvAcquisitions?.sync();fvBackupCenter?.sync();')
-rep("Business:[['salesPanel','Sales'],","Business:[['salesPanel','Sales'],['fv545AcquisitionPanel','Acquisitions'],")
+rep("Business:[","Business:[['fv545AcquisitionPanel','Acquisitions'],")
 rep("const managerOnly=new Set(['fv544EggPanel'","const managerOnly=new Set(['fv545AcquisitionPanel','fv544EggPanel'")
 rep("if(id==='fv544EggPanel')window.fv544EggRefresh?.();","if(id==='fv544EggPanel')window.fv544EggRefresh?.();if(id==='fv545AcquisitionPanel')window.fv545AcqRefresh?.();")
 rep("function fExpense(r){const p=r.payload||{};","function fExpense(r){const p=r.payload||{};if(p.fv545_acquisition===true){if(p.acquisition_kind!=='purchase'||p.voided===true||p._fv_trashed_at||p.receipt_id||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(p.purchase_date||''))||!Number.isSafeInteger(Number(p.amount_cents))||Number(p.amount_cents)<=0)return null;return {type:'acquisition_expense',date:p.purchase_date,category:p.category||'Farm acquisition',vendor:p.vendor||'',cents:Number(p.amount_cents),classification:'',id:r.id}}")
