@@ -3,7 +3,7 @@ Updated 2026-12-19 (Central time).
 
 ## Current releases
 - LIVE main: `1ee25873d6fbe847df5a0641873510a1f96fcad5` (Phase 56.2.1 appointment-time update; Phase 57.0 grow-out planner previously published). User verified appointment time works in LIVE and BETA. LIVE private pet photo storage remains unfinished.
-- BETA main: `7bb3171f19fb37522888862d173210de502ad43c` (Phase 56.3.1 background push transport test). Pages deployment was queued when checkpoint was written; verify workflow completion and actual app before testing.
+- BETA main: `7bb3171f19fb37522888862d173210de502ad43c` (Phase 56.3.1 background push transport test). Pages deployment completed successfully (workflow 50518854602). Actual signed-in phone receipt remains unverified.
 - BETA fallback branch: `backup-before-5631-BETA` at `3feb741ea62f079cdde4b1cdc1b6c6a7aead3594`. BETA development branch `phase-5631-background-push`.
 - Phase 56.3.1 BETA database migration and Edge Function `fv-background-test` deployed to TESTING only. No LIVE changes as part of 56.3.1.
 - Local tests passed: new background push client/worker, existing local notification/UI, smart assistant, cache fallback, farm calendar. Database RLS/privileges verified, retry/cooldown tested in rollback-only transaction. The Edge Function is deployed; actual authenticated phone push has NOT yet been verified. Security advisory scan found existing unrelated warnings; do not disable or change existing farm functions without review.
