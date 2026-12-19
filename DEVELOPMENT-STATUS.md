@@ -1,24 +1,23 @@
 # FlockVault development checkpoint
-Updated 2026-12-10. Prior-session reports, not independently revalidated here.
+Updated 2026-12-19 (Central time).
 
-## Current release
-- LIVE: Phase 50.1, Mortality Integration and Recovery.
-- TESTING: Phase 51.0.2-T.
-- Recovery branch: backup-before-51-LIVE (reported commit 0b0dd81).
-- Integration branch: phase-51-live-integration.
-- Draft PR: https://github.com/clicksons26/FlockVault-Web/pull/1
-- Prior session reported private backup checksum and attachment validation passed, guarded patch and syntax checks passed. No production deployment yet.
-- TESTING passed pen creation, edit, trash and restore.
+## Current releases
+- LIVE main: `1ee25873d6fbe847df5a0641873510a1f96fcad5` (Phase 56.2.1 appointment-time update; Phase 57.0 grow-out planner previously published). User verified appointment time works in LIVE and BETA. LIVE private pet photo storage remains unfinished.
+- BETA main: `7bb3171f19fb37522888862d173210de502ad43c` (Phase 56.3.1 background push transport test). Pages deployment was queued when checkpoint was written; verify workflow completion and actual app before testing.
+- BETA fallback branch: `backup-before-5631-BETA` at `3feb741ea62f079cdde4b1cdc1b6c6a7aead3594`. BETA development branch `phase-5631-background-push`.
+- Phase 56.3.1 BETA database migration and Edge Function `fv-background-test` deployed to TESTING only. No LIVE changes as part of 56.3.1.
+- Local tests passed: new background push client/worker, existing local notification/UI, smart assistant, cache fallback, farm calendar. Database RLS/privileges verified, retry/cooldown tested in rollback-only transaction. The Edge Function is deployed; actual authenticated phone push has NOT yet been verified. Security advisory scan found existing unrelated warnings; do not disable or change existing farm functions without review.
 
-## Next actions
-1. Recheck current PR, branch heads and deployment state.
-2. Runtime-test housing creation, edit, trash and restore in isolated environment; verify occupied pens and linked historical records cannot be trashed.
-3. Verify inventory counts against private backup baseline, accounting for legitimate changes.
-4. Only after successful checks, integrate/deploy to LIVE and verify mobile and desktop functionality.
-5. Update this checkpoint after each milestone.
+## Next step: Phase 56.3.1 real phone test
+1. Confirm BETA Pages deploy succeeded, open installed BETA, refresh, and sign in.
+2. Farm Command Center > Smart Farm Assistant > Device notifications · Test > enable permission if needed > Background push · Phase 56.3.1 BETA test.
+3. Prepare background test > Queue 15-second background test. After server confirms, close app, verify phone receipt, tap to verify BETA routing. Status reports provider acceptance, not proof of device receipt.
+4. Do not promote to LIVE until this works. This stage deliberately has no persisted subscriptions or scheduled automatic reminders. Next stages: durable opt-in device enrollment, preferences and actual server-side scheduling, cancellation, deduplication, privacy, quiet hours, safe retries and BETA verification.
+5. User-approved notification preferences are documented in BETA `PHASE5631.md` (lockdown 3 days before hatch; hatch morning of; vet 24h + 2h; puppy milestones morning; chores at scheduled time; low feed below minimum; overdue daily morning; bills 3 days before due date. Morning 7 AM Central, quiet 9 PM–5 AM Central).
+6. In parallel plan only: Phase 57.1 Breeding Season Planner is still pending, build atop existing Breeding Center, keep proposed pairings separate from real flock records. User reported LIVE backup completed before this stage. Do not restart Phase 57.0.
 
 ## Rules
-Keep TESTING and LIVE separate. Never copy TESTING wholesale over LIVE. Preserve production database configuration, existing features, farm records, photos and history. Back up before production changes. Provide edit, trash and restore where applicable. Promote verified improvements safely. Never publish private backups, farm inventory, credentials or personal data in this repository.
+Keep TESTING and LIVE separate. Never copy TESTING wholesale over LIVE. Preserve production database configuration, features, farm records, photos and history. Back up before production changes. Provide edit, trash and restore where appropriate. Promote verified improvements safely. Never publish private backups, farm inventory, credentials or personal data in repositories.
 
 ## Resume prompt
-Resume FlockVault development from DEVELOPMENT-STATUS.md on the development-status branch of clicksons26/FlockVault-Web. Revalidate current GitHub state before acting. Continue from the next incomplete step without asking for repeated uploads or confirmations of already approved steps. Keep responses concise. Update this file after milestones.
+Resume FlockVault from this status file. Revalidate GitHub and BETA deployment, continue the next incomplete step, keep replies concise, and update this checkpoint after milestones.
