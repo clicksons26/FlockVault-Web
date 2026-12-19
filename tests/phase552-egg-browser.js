@@ -1,0 +1,16 @@
+(async()=>{const $=id=>document.getElementById(id),assert=(v,m)=>{if(!v)throw Error(m)},wait=ms=>new Promise(r=>setTimeout(r,ms));const input=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input'));};const pending=()=>JSON.parse(localStorage.getItem('flockvault.egg.pen.queue.v1')||'[]');
+try{await wait(350);window.fv46Navigate('fv483EggPage');await wait(250);
+assert(!$('fv483EggPage').classList.contains('fv46off')&&$('fv483EggPage').contains($('fv414Pair')),'egg page unavailable');
+assert(qaWrites.length===1&&qaWrites[0].id==='old-pending'&&!qaWrites[0].payload.fv552_net_stock&&pending().length===0,'legacy pending draft changed or not synced');
+const choices=[...$('fv414Pair').options].map(x=>x.value);assert(choices.includes('pen:pen-a')&&choices.includes('pair-a')&&choices.includes('pen:yard')&&!choices.includes('pen:brooder-a')&&!choices.includes('pen:trashed-a'),'source filters');
+$('fv414Pair').value='pen:pen-a';input('fv484Eat','5');input('fv484Hatch','3');input('fv484Discard','2');input('fv484Unknown','2');assert($('fv414Eggs').value==='12'&&$('fv552StockNote').textContent.includes('10 retained'),'wrong total');
+input('fv484Eat','1.5');$('fv414SaveEgg').click();await wait(100);assert(qaWrites.length===1&&pending().length===0,'fraction accepted');
+input('fv484Eat','5');window.qaOnline=false;$('fv414SaveEgg').click();await wait(100);
+assert(qaWrites.length===1&&pending().length===1,'offline draft missing or uploaded');const p=pending()[0].payload;assert(p.eggs===12&&p.discarded===2&&p.fv552_net_stock===true&&p.pen_id==='pen-a'&&p.pair_id===null,'wrong offline payload');
+window.qaOnline=true;window.qaLostResponse=true;$('fv4842Sync').click();await wait(200);assert(qaWrites.length===2&&pending().length===1,'lost response discarded the draft');$('fv4842Sync').click();await wait(200);assert(qaWrites.length===2&&pending().length===0,'retry duplicated or lost draft');
+assert($('fv552DailySources').textContent.includes('Copper pen')&&$('fv552DailySources').textContent.includes('12'),'daily source report missing');
+const old=Array.from($('fv414EggList').querySelectorAll('.card')).find(x=>x.textContent.includes('2026-01-01')&&x.textContent.includes('4 egg(s)'));assert(old,'old collection missing');old.querySelector('button').click();assert($('fv484Unknown').value==='4','old category fallback wrong');$('fv414SaveEgg').click();await wait(200);assert(qaWrites.length===3&&!qaWrites[2].payload.fv552_net_stock,'legacy marker added');
+$('fv414Pair').value='pen:yard';input('fv484Eat','3');$('fv414SaveEgg').click();$('fv414SaveEgg').click();await wait(200);assert(qaWrites.length===4&&qaWrites[3].payload.fv552_net_stock&&qaWrites[3].payload.pen_id==='yard'&&pending().length===0,'online save not marked or duplicated');
+window.__qaBridge.manager=false;$('fv414SaveEgg').click();await wait(100);assert(qaWrites.length===4,'nonmanager write');
+$('qa-result').textContent='PASS: LIVE legacy queue preserved, categorized offline and online drafts, lost-response retry, daily source totals, legacy edit, permission';document.body.dataset.qaResult='pass';
+}catch(e){$('qa-result').textContent='FAIL: '+e.stack;document.body.dataset.qaResult='fail';}})();
