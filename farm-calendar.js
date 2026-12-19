@@ -193,3 +193,8 @@ if(root.document){
  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 }
 })(typeof window==='undefined'?globalThis:window);
+
+/* Phase 56.1: load private Farm & Family after the existing LIVE navigation is ready. */
+if(typeof window!=='undefined'&&window.document&&!document.getElementById('fvFamilyLiveLoader')){
+ const script=document.createElement('script');script.id='fvFamilyLiveLoader';script.src=new URL('./family-center.js',document.currentScript?.src||document.baseURI).href;document.head.append(script);
+}
