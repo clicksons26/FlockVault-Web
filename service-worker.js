@@ -1,7 +1,7 @@
 /* FlockVault offline app-shell cache v1. This does NOT queue or sync farm records. */
 const CACHE_PREFIX = 'flockvault-live-shell:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + '552-egg-stock';
-const CORE = ['./','./index.html','./smart-farm-assistant.js','./farm-calendar.js','./sales-center.js','./trade-center.js','./egg-inventory.js','./acquisitions.js','./production-center.js','./feed-center.js','./health-center.js','./recovery-center.js','./task-center.js','./quick-log.js','./reservations-center.js','./backup-center.js','./manifest.webmanifest','./icons/flockvault-192.png','./icons/flockvault-512.png','./assets/founding-tribute.png','./assets/founding-roosters.png','./assets/colt-ford-dashboard.png'];
+const CACHE = CACHE_PREFIX + '561-private-family';
+const CORE = ['./','./index.html','./smart-farm-assistant.js','./farm-calendar.js','./family-center.js','./sales-center.js','./trade-center.js','./egg-inventory.js','./acquisitions.js','./production-center.js','./feed-center.js','./health-center.js','./recovery-center.js','./task-center.js','./quick-log.js','./reservations-center.js','./backup-center.js','./manifest.webmanifest','./icons/flockvault-192.png','./icons/flockvault-512.png','./assets/founding-tribute.png','./assets/founding-roosters.png','./assets/colt-ford-dashboard.png'];
 const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE);try{await cache.add(new Request(SUPABASE_CDN,{mode:'cors'}));}catch(e){console.warn('Optional CDN caching failed',e);}await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith(CACHE_PREFIX)&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})()));
