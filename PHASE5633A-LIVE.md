@@ -1,0 +1,7 @@
+# Phase 56.3.3A LIVE schedule preview
+Owner verified BETA shows both 24-hour and two-hour reminders for a saved veterinary appointment on 2026-12-21. Promote read-only schedule preview only. Existing notification test and preferences remain intact.
+- Same schedule calculator as BETA, separate LIVE JWT-required Edge Function pinned to the LIVE project. Scoped current-account and current-farm reads through existing RLS; no tables, farm records, family records, photos or existing functions are modified.
+- Calculation supports saved incubation dates, timed vet appointments, entered medication/vaccination/deworming dates and planned milestones. Central time with daylight-saving handling; quiet-hour adjustments never after timed events or the end of a date-only event. Date-only vet appointments require time input. No past alerts are backfilled, no real deliveries are scheduled.
+- LIVE test: load notification preferences, open Schedule preview and Preview upcoming notifications. Compare to saved records. Future-alert master remains only a preference; no scheduler is installed.
+- Recovery branch backup-before-5633a-LIVE. Existing LIVE shell and features preserved; cache release bumped. Synthetic scheduling, RLS-scoped request mocks, stale UI response and existing LIVE regression tests passed locally.
+- Chores, feed threshold transitions, overdue summary, personal and bills pending. Continue BETA-only pilot for consent, revocation, resilient queue/dispatch and delivery revalidation before further promotion.
