@@ -4,7 +4,8 @@ def sub(a,b):
  global s
  if s.count(a)!=1: raise RuntimeError('Expected exactly one patch anchor: '+a)
  s=s.replace(a,b,1)
-sub('<script src="growout-center.js"></script><script id="fv46script">',Path('tests/phase571-breeding-panel.html').read_text(encoding='utf-8')+'\n<script src="growout-center.js"></script><script src="breeding-planner.js"></script><script id="fv46script">')
+sub('<section class="panel fv46off fv-family-live-page" id="fv570Panel" hidden>',Path('tests/phase571-breeding-panel.html').read_text(encoding='utf-8')+'\n<section class="panel fv46off fv-family-live-page" id="fv570Panel" hidden>')
+sub('<script id="fv46script">','<script src="breeding-planner.js"></script><script id="fv46script">')
 sub("Breeding:[['fvBreedingPanel','Breeding center'],","Breeding:[['fvBreedingPanel','Breeding center'],['fv571Panel','Breeding season planner'],")
 sub("managerOnly=new Set(['fv570Panel',","managerOnly=new Set(['fv571Panel','fv570Panel',")
 sub("selected=id;if(id==='fv570Panel')","selected=id;if(id==='fv571Panel')window.fv571PlannerRefresh?.();if(id==='fv570Panel')")
