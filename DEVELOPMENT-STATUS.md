@@ -43,6 +43,9 @@ Updated 2026-12-21 (Central time).
 ## 56.3.3B BETA membership hotfix
 - User saw `Not confirmed: BETA farm membership required.` Database verification showed the server role had user_id SELECT but not farm_id SELECT; postgres logs showed membership table permission errors. BETA migration phase5633b_pilot_membership_column grants only SELECT(farm_id) on public.farm_members to service_role. No farm memberships, policies, user facing permissions or LIVE changes. Tested actual service_role using rollback-only membership lookup/queue/one-shot claim/replay rejection; passed; service_role still lacks full table SELECT and anon/auth pilot queue read remains denied. User asked to retry; real scheduled notification receipt pending.
 
+## Phase 56.3.3B BETA real scheduled receipt verified
+- On 2026-12-21 user reported scheduled test WORKED after membership grant fix. Recent BETA pilot queue showed one provider-accepted job; user confirmed actual receipt. BETA scheduled generic test passes. LIVE unchanged; real farm reminders remain off. Await explicit approval and refreshed LIVE backup before promoting only the generic scheduled test. Future real reminder scheduler requires stronger revocation, source revalidation, deduplication, quiet-hours review, privacy and opt-in delivery safeguards.
+
 ## Rules
 Keep TESTING and LIVE separate. Never copy TESTING wholesale over LIVE. Preserve production database configuration, features, farm records, photos and history. Back up before production changes. Provide edit, trash and restore where appropriate. Promote verified improvements safely. Never publish private backups, farm inventory, credentials or personal data in repositories.
 
