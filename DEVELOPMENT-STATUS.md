@@ -60,6 +60,9 @@ Updated 2026-12-21 (Central time).
 - Existing local regression and new API/UI tests passed. Rollback-only actual SQL verified authenticated snapshot, denied cross-user snapshot, service queue, wrong-farm and duplicate rejection, due check, reschedule and preference invalidation, revoked-session cancellation. RLS service-only queue advisor INFO intentional; no new concerning finding.
 - Next user test: BETA > Farm Command Center > Smart Farm Assistant > Device notifications > Smart notification settings > Load notification settings > Vet alert rehearsal > Start vet alert rehearsal. Close normally without signing out, wait 2–3 minutes, reopen and Check vet rehearsal status. Expect PASS, no phone notification. Then repeat with a BETA-only appointment edit to confirm SAFE STOP. If no timed vet alert in next 30 days, save a timed BETA test appointment; vet category must be selected. Preserve Phoenix LIVE appointment and default lead preferences. Actual automatic delivery not enabled; future 56.3.4B must add explicitly authorized device delivery, real due-time source revalidation, deduplication and cancellation before LIVE deployment.
 
+## 56.3.4A BETA real rehearsal passed
+- Owner reported PASSED; server shows verified at 2:04 PM CT, planned January 4, 2027 4:30 PM CT, 24 hours before January 5, 2027 4:30 PM CT appointment. No phone notification sent. Next validate user-visible SAFE STOP by temporarily rescheduling only a BETA appointment during a rehearsal, then restore original value; do not edit LIVE. Real automatic sends not enabled.
+
 ## Rules
 Keep TESTING and LIVE separate. Never copy TESTING wholesale over LIVE. Preserve production database configuration, features, farm records, photos and history. Back up before production changes. Provide edit, trash and restore where appropriate. Promote verified improvements safely. Never publish private backups, farm inventory, credentials or personal data in repositories.
 
