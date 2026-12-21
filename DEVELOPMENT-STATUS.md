@@ -1,5 +1,5 @@
 # FlockVault development checkpoint
-Updated 2026-12-19 (Central time).
+Updated 2026-12-21 (Central time).
 
 ## Current releases
 - LIVE main: `1ee25873d6fbe847df5a0641873510a1f96fcad5` (Phase 56.2.1 appointment-time update; Phase 57.0 grow-out planner previously published). User verified appointment time works in LIVE and BETA. LIVE private pet photo storage remains unfinished.
@@ -14,6 +14,13 @@ Updated 2026-12-19 (Central time).
 3. Scheduler remains inactive; future-scheduling opt-in defaults off. Before actual scheduler release, implement sign-out/account switching and device revocation semantics, safe generic notifications and durable schedules, edits/completion cancellation, deduplication, quiet-hour policy, retry/expiry, and BETA checks. No LIVE until verified.
 5. User-approved notification preferences are documented in BETA `PHASE5631.md` (lockdown 3 days before hatch; hatch morning of; vet 24h + 2h; puppy milestones morning; chores at scheduled time; low feed below minimum; overdue daily morning; bills 3 days before due date. Morning 7 AM Central, quiet 9 PM–5 AM Central).
 6. Parallel Phase 57.1/57.1.1 Breeding Season Planner work was already on BETA main when Phase 56.3.2 began; preserved it intact. Revalidate that separate workstream before changes. Keep proposed pairings separate from actual records. Do not restart Phase 57.0.
+
+
+## 2026-12-21 notification LIVE promotion
+- User confirmed Phase 56.3.2 BETA settings save/load, desktop enrollment, persistence and remove. User asked to promote tested updates to LIVE. Phone background receipt and click routing were previously verified in BETA via Edge; Chrome still unresolved.
+- LIVE main `e48ba5ad1598bdc7e540a39640a1437b37cecb45` contains 56.3.2 notification settings and transport test on top of 57.1.1 breeding planner and 56.2.2 puppy history. Recovery branch `backup-before-5632-LIVE` at `1c7ccf37059c7d37203915527fb0be91024b085e`. LIVE Pages run 50819472848 queued at checkpoint; verify completion before asking user to test.
+- LIVE additive notification schema and separate JWT-protected function deployed. RLS/grants and no existing farm/family record changes confirmed. LIVE and BETA device enrollment, preferences and push keys are separate; no copied BETA data. The tested app-shell/assistant/calendar regressions and LIVE-only push routing passed. No scheduled delivery is installed; master starts off and actual LIVE device test pending.
+- Next: user opens LIVE in Edge, loads and saves settings, prepares and connects personal phone/computer separately, queues test, closes app, verifies notification and LIVE click routing. Continue Phase 56.3.3 in BETA only after device revocation/account-switch safety and scheduling tests. Keep LIVE/BETA release parity for verified changes.
 
 ## Rules
 Keep TESTING and LIVE separate. Never copy TESTING wholesale over LIVE. Preserve production database configuration, features, farm records, photos and history. Back up before production changes. Provide edit, trash and restore where appropriate. Promote verified improvements safely. Never publish private backups, farm inventory, credentials or personal data in repositories.
