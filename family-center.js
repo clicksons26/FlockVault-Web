@@ -37,8 +37,12 @@ const dailyScript=document.createElement('script');dailyScript.src=new URL('dail
 dailyScript.addEventListener('error',()=>{dailyPanel.hidden=false;const p=document.createElement('p');p.textContent='Daily overview unavailable. Check your connection and refresh FlockVault.';dailyPanel.append(p);});
 const appearanceScript=document.createElement('script');appearanceScript.src=new URL('dashboard-preferences.js',document.currentScript?.src||location.href).href;
 // Wait for the optional appearance module before booting the overview; still load overview if it fails.
-appearanceScript.addEventListener('load',()=>document.head.append(dailyScript),{once:true});
-appearanceScript.addEventListener('error',()=>document.head.append(dailyScript),{once:true});
+const weeklyScript=document.createElement('script');weeklyScript.src=new URL('weekly-farm-summary.js',document.currentScript?.src||location.href).href;
+// Load optional modules in order; Daily Overview remains available if a module fails.
+weeklyScript.addEventListener('load',()=>document.head.append(dailyScript),{once:true});
+weeklyScript.addEventListener('error',()=>document.head.append(dailyScript),{once:true});
+appearanceScript.addEventListener('load',()=>document.head.append(weeklyScript),{once:true});
+appearanceScript.addEventListener('error',()=>document.head.append(weeklyScript),{once:true});
 document.head.append(appearanceScript);
 const style=document.createElement('style');
 style.textContent='body.fv-family-live-open .fv-family-live-page{display:none!important} body.fv-family-live-open #fv46sub{display:none!important} body:not(.fv46) #fvFamilyCenterPanel, #fvFamilyCenterPanel[hidden],#fv601LiveChooser[hidden],#fvPersonalPlannerPanel[hidden],#fvPersonalPlannerPanel.fv46off,body:not(.fv46) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fv601LiveChooser,#fvFarmProjectsPanel[hidden],#fvFarmProjectsPanel.fv46off,body:not(.fv46) #fvFarmProjectsPanel,body:not(.fv-family-live-open) #fvFarmProjectsPanel,#fvHouseholdPlannerPanel[hidden],#fvHouseholdPlannerPanel.fv46off,body:not(.fv46) #fvHouseholdPlannerPanel,body:not(.fv-family-live-open) #fvHouseholdPlannerPanel{display:none!important} body.fv-daily-live-open .fv-family-live-page,#fvDailyOverviewPanel[hidden],#fvDailyOverviewPanel.fv46off,body:not(.fv46) #fvDailyOverviewPanel,body:not(.fv-daily-live-open) #fvDailyOverviewPanel{display:none!important}';
