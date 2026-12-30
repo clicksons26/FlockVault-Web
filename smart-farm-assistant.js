@@ -366,7 +366,7 @@ async function completeChore(get,current,id,date,uuidFor,today=localDay(),legacy
 if(typeof module==='object'&&module.exports)module.exports={calculate,breedingAlerts,shift,localDay,viewAlerts,prefs,reminderPayload,dueOn,taskDueOn,saveReminder,completeChore,checklistData,assignRoutine,assignChoreAlertTime,planChoreAlerts,timedChoreRows,notificationCapability,requestDevicePermission,showTestNotification,prepareBackgroundPush,queueBackgroundPush,enrollBackgroundDevice,livePushScope,good,taskInfo};
 if(!root.document)return;
 // Calendar uses the same reminder rules as the Assistant; no independent ledger.
-root.fv54CalendarSource=Object.freeze({calculate,prefs,good,taskInfo,reminderPayload,saveReminder,completeChore,dueOn,taskDueOn});
+root.fv54CalendarSource=Object.freeze({calculate,prefs,good,taskInfo,reminderPayload,saveReminder,completeChore,dueOn,taskDueOn,checklistData});
 // Before sign-out, request cancellation of pending tests for the current session only.
 root.fvCancelScheduledPilotBeforeSignOut=async(api,accountId)=>{
  let expired=false,timer;
