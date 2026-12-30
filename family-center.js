@@ -7,8 +7,19 @@ const tpl=document.createElement('template');
 tpl.innerHTML="<section class=\"panel\" hidden id=\"fvFamilyCenterPanel\" aria-label=\"Private Farm and Family Center\">\n<style>\n#fvFamilyCenterPanel [hidden]{display:none!important}\n#fvFamilyCenterPanel .fvfamily-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}\n#fvFamilyCenterPanel .fvfamily-stat{background:#edf2e9;border:1px solid #cad6c3;border-radius:10px;padding:10px;display:flex;flex-direction:column;text-align:center;min-width:0}\n#fvFamilyCenterPanel .fvfamily-stat strong{font-size:1.65rem}\n#fvFamilyCenterPanel .fvfamily-stat span{font-size:.84rem}\n#fvFamilyCenterPanel .fvfamily-line{margin:5px 0;overflow-wrap:anywhere;white-space:pre-wrap}\n#fvFamilyCenterPanel .fvfamily-heading{margin-top:22px}\n#fvFamilyCenterPanel .fvfamily-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 16px}\n#fvFamilyCenterPanel .fvfamily-card{margin-bottom:10px;min-width:0}\n#fvFamilyCenterPanel .fvfamily-tabs{display:flex;flex-wrap:wrap}\n#fvFamilyCenterPanel .fvfamily-actions button{font-size:.9rem}\n@media(max-width:450px){#fvFamilyCenterPanel .fvfamily-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#fvFamilyCenterPanel .fvfamily-fields{grid-template-columns:1fr}}\n</style>\n<h2>🌿 Farm &amp; Family · Phase 56.1</h2>\n<p class=\"muted\">Dogs, cats, litters and care records. Private to your signed-in account, not shared with farm members.</p>\n<div id=\"fvFamilySummary\" class=\"fvfamily-stats\"></div>\n<div id=\"fvFamilyTabs\" class=\"fvfamily-tabs\" aria-label=\"Family sections\"></div>\n<div id=\"fvFamilyTopActions\"></div>\n<div class=\"grid\">\n<label>Search <input type=\"search\" id=\"fvFamilySearch\" placeholder=\"Name, puppy ID, marking…\"></label>\n<label><input type=\"checkbox\" id=\"fvFamilyArchived\"> Show archived</label>\n</div>\n<button type=\"button\" id=\"fvFamilyRefresh\" class=\"secondary\">Refresh</button><button type=\"button\" id=\"fvFamilyExport\" class=\"secondary\">Export private records</button>\n<p class=\"muted\">Private records are exported separately from your farm backup. This BETA release is not a veterinary care schedule.</p>\n<p id=\"fvFamilyStatus\" role=\"status\" aria-live=\"polite\"></p>\n<form id=\"fvFamilyForm\" class=\"card\" hidden>\n<h3 id=\"fvFamilyFormTitle\">Add record</h3>\n<div id=\"fvFamilyFields\" class=\"fvfamily-fields\"></div>\n<button type=\"submit\">Save record</button><button type=\"button\" id=\"fvFamilyCancel\" class=\"secondary\">Cancel</button>\n</form>\n<div id=\"fvFamilyList\"></div>\n</section>";
 const panel=tpl.content.firstElementChild;
 document.querySelector('main').append(panel);
+const plannerTemplate=document.createElement('template');
+plannerTemplate.innerHTML="<section class=\"panel fv46off\" id=\"fvPersonalPlannerPanel\" aria-label=\"Private personal daily planner\" hidden>\n<style>\n#fvPersonalPlannerPanel [hidden]{display:none!important}\n#fvPersonalPlannerPanel .fv601-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}\n#fvPersonalPlannerPanel .fv601-actions button{max-width:100%;white-space:normal}\n#fvPersonalPlannerPanel .fv601-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin:10px 0;align-items:end}\n#fvPersonalPlannerPanel label{display:block;min-width:0}\n#fvPersonalPlannerPanel label input:not([type=checkbox]),#fvPersonalPlannerPanel label select,#fvPersonalPlannerPanel label textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-top:5px}\n#fvPersonalPlannerPanel .fv601-check{display:flex;align-items:center;gap:8px;margin:10px 0}\n#fvPersonalPlannerPanel .fv601-check input{width:auto;margin:0}\n#fvPersonalPlannerPanel .fv601-list{display:grid;gap:8px;margin-top:12px}\n#fvPersonalPlannerPanel .fv601-list h3{margin:12px 0 0}\n#fvPersonalPlannerPanel .fv601-entry{min-width:0;overflow-wrap:anywhere;margin:0}\n#fvPersonalPlannerPanel .fv601-entry p{margin:6px 0}\n#fvPersonalPlannerPanel .fv601-notes{white-space:pre-wrap}\n#fvPersonalPlannerPanel .fv601-actions button[aria-pressed=true]{font-weight:700}\n</style>\n</section>\n";
+const plannerPanel=plannerTemplate.content.firstElementChild;
+const chooser=document.createElement('div');chooser.id='fv601LiveChooser';chooser.className='card';chooser.hidden=true;
+chooser.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0';
+const familyButton=document.createElement('button'),plannerButton=document.createElement('button');
+familyButton.type=plannerButton.type='button';familyButton.textContent='Dogs, cats & litters';plannerButton.textContent='Personal planner';
+chooser.append(familyButton,plannerButton);panel.before(chooser);panel.after(plannerPanel);
+const plannerScript=document.createElement('script');plannerScript.src=new URL('personal-planner.js',document.currentScript?.src||location.href).href;
+plannerScript.addEventListener('error',()=>{const p=document.createElement('p');p.textContent='Personal planner unavailable. Check your connection and refresh FlockVault.';plannerPanel.append(p);});
+document.head.append(plannerScript);
 const style=document.createElement('style');
-style.textContent='body.fv-family-live-open .fv-family-live-page{display:none!important} body.fv-family-live-open #fv46sub{display:none!important} body:not(.fv46) #fvFamilyCenterPanel, #fvFamilyCenterPanel[hidden]{display:none!important}';
+style.textContent='body.fv-family-live-open .fv-family-live-page{display:none!important} body.fv-family-live-open #fv46sub{display:none!important} body:not(.fv46) #fvFamilyCenterPanel, #fvFamilyCenterPanel[hidden],#fv601LiveChooser[hidden],#fvPersonalPlannerPanel[hidden],#fvPersonalPlannerPanel.fv46off,body:not(.fv46) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fv601LiveChooser{display:none!important}';
 document.head.append(style);
 const ids=new Set(["fv571Panel", "fv570Panel", "commandCenter", "fv551QuickPanel", "fv550TaskPanel", "fv54CalendarPanel", "fv544EggPanel", "fvCommandPanel", "loss454", "viewer", "registrationPanel", "fvRenameBirdPanel", "galleryPanel", "upload", "fv461Panel", "incubationPanel", "incManagePanel", "incHistoryPanel", "hatchCalendarPanel", "hatchDashboardPanel", "hatchResultsPanel", "incNurseryPanel", "nurseryPanel", "groupBrooderPanel", "reconcilePanel", "graduationPanel", "fv483EggPage", "fvBreedingPanel", "fvFamilyPanel", "fv548HealthPanel", "fv549RecoveryPanel", "fv547FeedPanel", "carePanel", "fvInventoryPanel", "fvMaintenancePanel", "fv546ProductionPanel", "fv545AcquisitionPanel", "fv485Reports", "salesPanel", "receiptVault", "financePanel", "fvChoresPanel", "fvSearchPanel", "fvTimelinePanel", "fvBackupPanel", "fvTrashPanel", "fv451Panel"]);
 for(const id of [...ids,'fv462quick'])$(id)?.classList.add('fv-family-live-page');
@@ -19,25 +30,27 @@ function signedKey(){
  return b?.me?.id&&b?.ctx?.farm_id&&!$('viewer')?.classList.contains('hidden')?b.me.id+':'+b.ctx.farm_id:'';
 }
 function leave(){
- if(!active)return;active=false;panel.hidden=true;document.body.classList.remove('fv-family-live-open');
+ if(!active)return;active=false;panel.hidden=true;chooser.hidden=true;plannerPanel.classList.add('fv46off');document.body.classList.remove('fv-family-live-open');
  $('fvFamilyLiveTab')?.setAttribute('aria-current','false');
 }
-function enter(){
+function enter(which='family'){
  const k=signedKey();if(!k||!document.body.classList.contains('fv46'))return;
- identity=k;active=true;panel.hidden=false;document.body.classList.add('fv-family-live-open');document.body.classList.remove('fv462open');
+ identity=k;active=true;const planner=which==='planner';chooser.hidden=false;panel.hidden=planner;plannerPanel.classList.toggle('fv46off',!planner);familyButton.setAttribute('aria-pressed',String(!planner));plannerButton.setAttribute('aria-pressed',String(planner));familyButton.className=planner?'secondary':'';plannerButton.className=planner?'':'secondary';document.body.classList.add('fv-family-live-open');document.body.classList.remove('fv462open');
  $('fv462menu')?.setAttribute('aria-expanded','false');
  for(const b of group.querySelectorAll('button'))b.setAttribute('aria-current',String(b.id==='fvFamilyLiveTab'));
- window.fvFamilyRefresh?.();window.scrollTo(0,0);
+ if(!planner)window.fvFamilyRefresh?.();window.scrollTo(0,0);
 }
+familyButton.addEventListener('click',()=>enter('family'));plannerButton.addEventListener('click',()=>enter('planner'));
 function ensureTab(){
  if(!signedKey()||nav.hidden){leave();return;}
  if($('fvFamilyLiveTab'))return;
  const b=document.createElement('button');b.type='button';b.id='fvFamilyLiveTab';b.textContent='Farm & Family';
- b.setAttribute('aria-current',String(active));b.addEventListener('click',enter);group.append(b);
+ b.setAttribute('aria-current',String(active));b.addEventListener('click',()=>enter('family'));group.append(b);
  if(active)for(const peer of group.querySelectorAll('button'))peer.setAttribute('aria-current',String(peer===b));
 }
 if(previous)window.fv46Navigate=function(id,...args){
- if(id==='fvFamilyCenterPanel'){enter();return;}
+ if(id==='fvPersonalPlannerPanel'){enter('planner');return;}
+ if(id==='fvFamilyCenterPanel'){enter('family');return;}
  if(ids.has(id))leave();
  return previous.call(this,id,...args);
 };
