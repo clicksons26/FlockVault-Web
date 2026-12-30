@@ -10,16 +10,22 @@ document.querySelector('main').append(panel);
 const plannerTemplate=document.createElement('template');
 plannerTemplate.innerHTML="<section class=\"panel fv46off\" id=\"fvPersonalPlannerPanel\" aria-label=\"Private personal daily planner\" hidden>\n<style>\n#fvPersonalPlannerPanel [hidden]{display:none!important}\n#fvPersonalPlannerPanel .fv601-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}\n#fvPersonalPlannerPanel .fv601-actions button{max-width:100%;white-space:normal}\n#fvPersonalPlannerPanel .fv601-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin:10px 0;align-items:end}\n#fvPersonalPlannerPanel label{display:block;min-width:0}\n#fvPersonalPlannerPanel label input:not([type=checkbox]),#fvPersonalPlannerPanel label select,#fvPersonalPlannerPanel label textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-top:5px}\n#fvPersonalPlannerPanel .fv601-check{display:flex;align-items:center;gap:8px;margin:10px 0}\n#fvPersonalPlannerPanel .fv601-check input{width:auto;margin:0}\n#fvPersonalPlannerPanel .fv601-list{display:grid;gap:8px;margin-top:12px}\n#fvPersonalPlannerPanel .fv601-list h3{margin:12px 0 0}\n#fvPersonalPlannerPanel .fv601-entry{min-width:0;overflow-wrap:anywhere;margin:0}\n#fvPersonalPlannerPanel .fv601-entry p{margin:6px 0}\n#fvPersonalPlannerPanel .fv601-notes{white-space:pre-wrap}\n#fvPersonalPlannerPanel .fv601-actions button[aria-pressed=true]{font-weight:700}\n</style>\n</section>\n";
 const plannerPanel=plannerTemplate.content.firstElementChild;
+const projectTemplate=document.createElement('template');
+projectTemplate.innerHTML="<section class=\"panel fv46off\" id=\"fvFarmProjectsPanel\" aria-label=\"Farm projects\" hidden>\n<style>\n#fvFarmProjectsPanel [hidden]{display:none!important}\n#fvFarmProjectsPanel .fv602-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}\n#fvFarmProjectsPanel .fv602-actions button{max-width:100%;white-space:normal}\n#fvFarmProjectsPanel .fv602-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin:10px 0;align-items:end}\n#fvFarmProjectsPanel label{display:block;min-width:0}\n#fvFarmProjectsPanel label input:not([type=checkbox]),#fvFarmProjectsPanel label select,#fvFarmProjectsPanel label textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-top:5px}\n#fvFarmProjectsPanel .fv602-check{display:flex;align-items:center;gap:8px;margin:10px 0;overflow-wrap:anywhere}\n#fvFarmProjectsPanel .fv602-check input{width:auto;margin:0;flex-shrink:0}\n#fvFarmProjectsPanel .fv602-list{display:grid;gap:8px;margin-top:12px}\n#fvFarmProjectsPanel .fv602-entry{min-width:0;overflow-wrap:anywhere;margin:0}\n#fvFarmProjectsPanel .fv602-entry p{margin:6px 0}\n#fvFarmProjectsPanel .fv602-notes{white-space:pre-wrap}\n</style>\n</section>";
+const projectPanel=projectTemplate.content.firstElementChild;
 const chooser=document.createElement('div');chooser.id='fv601LiveChooser';chooser.className='card';chooser.hidden=true;
 chooser.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0';
-const familyButton=document.createElement('button'),plannerButton=document.createElement('button');
-familyButton.type=plannerButton.type='button';familyButton.textContent='Dogs, cats & litters';plannerButton.textContent='Personal planner';
-chooser.append(familyButton,plannerButton);panel.before(chooser);panel.after(plannerPanel);
+const familyButton=document.createElement('button'),plannerButton=document.createElement('button'),projectButton=document.createElement('button');
+familyButton.type=plannerButton.type=projectButton.type='button';familyButton.textContent='Dogs, cats & litters';plannerButton.textContent='Personal planner';projectButton.textContent='Farm projects';
+chooser.append(familyButton,plannerButton,projectButton);panel.before(chooser);panel.after(plannerPanel,projectPanel);
 const plannerScript=document.createElement('script');plannerScript.src=new URL('personal-planner.js',document.currentScript?.src||location.href).href;
 plannerScript.addEventListener('error',()=>{const p=document.createElement('p');p.textContent='Personal planner unavailable. Check your connection and refresh FlockVault.';plannerPanel.append(p);});
 document.head.append(plannerScript);
+const projectScript=document.createElement('script');projectScript.src=new URL('farm-projects.js',document.currentScript?.src||location.href).href;
+projectScript.addEventListener('error',()=>{const p=document.createElement('p');p.textContent='Farm projects unavailable. Check your connection and refresh FlockVault.';projectPanel.append(p);});
+document.head.append(projectScript);
 const style=document.createElement('style');
-style.textContent='body.fv-family-live-open .fv-family-live-page{display:none!important} body.fv-family-live-open #fv46sub{display:none!important} body:not(.fv46) #fvFamilyCenterPanel, #fvFamilyCenterPanel[hidden],#fv601LiveChooser[hidden],#fvPersonalPlannerPanel[hidden],#fvPersonalPlannerPanel.fv46off,body:not(.fv46) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fv601LiveChooser{display:none!important}';
+style.textContent='body.fv-family-live-open .fv-family-live-page{display:none!important} body.fv-family-live-open #fv46sub{display:none!important} body:not(.fv46) #fvFamilyCenterPanel, #fvFamilyCenterPanel[hidden],#fv601LiveChooser[hidden],#fvPersonalPlannerPanel[hidden],#fvPersonalPlannerPanel.fv46off,body:not(.fv46) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fv601LiveChooser,#fvFarmProjectsPanel[hidden],#fvFarmProjectsPanel.fv46off,body:not(.fv46) #fvFarmProjectsPanel,body:not(.fv-family-live-open) #fvFarmProjectsPanel{display:none!important}';
 document.head.append(style);
 const ids=new Set(["fv571Panel", "fv570Panel", "commandCenter", "fv551QuickPanel", "fv550TaskPanel", "fv54CalendarPanel", "fv544EggPanel", "fvCommandPanel", "loss454", "viewer", "registrationPanel", "fvRenameBirdPanel", "galleryPanel", "upload", "fv461Panel", "incubationPanel", "incManagePanel", "incHistoryPanel", "hatchCalendarPanel", "hatchDashboardPanel", "hatchResultsPanel", "incNurseryPanel", "nurseryPanel", "groupBrooderPanel", "reconcilePanel", "graduationPanel", "fv483EggPage", "fvBreedingPanel", "fvFamilyPanel", "fv548HealthPanel", "fv549RecoveryPanel", "fv547FeedPanel", "carePanel", "fvInventoryPanel", "fvMaintenancePanel", "fv546ProductionPanel", "fv545AcquisitionPanel", "fv485Reports", "salesPanel", "receiptVault", "financePanel", "fvChoresPanel", "fvSearchPanel", "fvTimelinePanel", "fvBackupPanel", "fvTrashPanel", "fv451Panel"]);
 for(const id of [...ids,'fv462quick'])$(id)?.classList.add('fv-family-live-page');
@@ -30,17 +36,17 @@ function signedKey(){
  return b?.me?.id&&b?.ctx?.farm_id&&!$('viewer')?.classList.contains('hidden')?b.me.id+':'+b.ctx.farm_id:'';
 }
 function leave(){
- if(!active)return;active=false;panel.hidden=true;chooser.hidden=true;plannerPanel.classList.add('fv46off');document.body.classList.remove('fv-family-live-open');
+ if(!active)return;active=false;panel.hidden=true;chooser.hidden=true;plannerPanel.classList.add('fv46off');projectPanel.classList.add('fv46off');document.body.classList.remove('fv-family-live-open');
  $('fvFamilyLiveTab')?.setAttribute('aria-current','false');
 }
 function enter(which='family'){
  const k=signedKey();if(!k||!document.body.classList.contains('fv46'))return;
- identity=k;active=true;const planner=which==='planner';chooser.hidden=false;panel.hidden=planner;plannerPanel.classList.toggle('fv46off',!planner);familyButton.setAttribute('aria-pressed',String(!planner));plannerButton.setAttribute('aria-pressed',String(planner));familyButton.className=planner?'secondary':'';plannerButton.className=planner?'':'secondary';document.body.classList.add('fv-family-live-open');document.body.classList.remove('fv462open');
+ identity=k;active=true;const planner=which==='planner',project=which==='project',family=!planner&&!project;chooser.hidden=false;panel.hidden=!family;plannerPanel.classList.toggle('fv46off',!planner);projectPanel.classList.toggle('fv46off',!project);for(const [b,selected] of [[familyButton,family],[plannerButton,planner],[projectButton,project]]){b.setAttribute('aria-pressed',String(selected));b.className=selected?'':'secondary';}document.body.classList.add('fv-family-live-open');document.body.classList.remove('fv462open');
  $('fv462menu')?.setAttribute('aria-expanded','false');
  for(const b of group.querySelectorAll('button'))b.setAttribute('aria-current',String(b.id==='fvFamilyLiveTab'));
- if(!planner)window.fvFamilyRefresh?.();window.scrollTo(0,0);
+ if(family)window.fvFamilyRefresh?.();window.scrollTo(0,0);
 }
-familyButton.addEventListener('click',()=>enter('family'));plannerButton.addEventListener('click',()=>enter('planner'));
+familyButton.addEventListener('click',()=>enter('family'));plannerButton.addEventListener('click',()=>enter('planner'));projectButton.addEventListener('click',()=>enter('project'));
 function ensureTab(){
  if(!signedKey()||nav.hidden){leave();return;}
  if($('fvFamilyLiveTab'))return;
@@ -50,6 +56,7 @@ function ensureTab(){
 }
 if(previous)window.fv46Navigate=function(id,...args){
  if(id==='fvPersonalPlannerPanel'){enter('planner');return;}
+ if(id==='fvFarmProjectsPanel'){enter('project');return;}
  if(id==='fvFamilyCenterPanel'){enter('family');return;}
  if(ids.has(id))leave();
  return previous.call(this,id,...args);
