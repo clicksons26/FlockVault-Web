@@ -16,11 +16,14 @@ const projectPanel=projectTemplate.content.firstElementChild;
 const householdTemplate=document.createElement('template');
 householdTemplate.innerHTML="<section class=\"panel fv46off\" id=\"fvHouseholdPlannerPanel\" aria-label=\"Private household planner\" hidden>\n<style>\n#fvHouseholdPlannerPanel [hidden]{display:none!important}\n#fvHouseholdPlannerPanel .fv603-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}\n#fvHouseholdPlannerPanel .fv603-actions button{max-width:100%;white-space:normal}\n#fvHouseholdPlannerPanel .fv603-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:10px;margin:10px 0;align-items:end}\n#fvHouseholdPlannerPanel label{display:block;min-width:0}\n#fvHouseholdPlannerPanel label input:not([type=checkbox]),#fvHouseholdPlannerPanel label select,#fvHouseholdPlannerPanel label textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-top:5px}\n#fvHouseholdPlannerPanel .fv603-check{display:flex;align-items:center;gap:8px;margin:10px 0;overflow-wrap:anywhere}\n#fvHouseholdPlannerPanel .fv603-check input{width:auto;margin:0;flex-shrink:0}\n#fvHouseholdPlannerPanel .fv603-list{display:grid;gap:8px;margin-top:12px}\n#fvHouseholdPlannerPanel .fv603-entry{min-width:0;overflow-wrap:anywhere;margin:0}\n#fvHouseholdPlannerPanel .fv603-entry p{margin:6px 0}\n#fvHouseholdPlannerPanel .fv603-notes{white-space:pre-wrap}\n</style>\n</section>";
 const householdPanel=householdTemplate.content.firstElementChild;
+const dailyTemplate=document.createElement('template');
+dailyTemplate.innerHTML="<section class=\"panel fv46off\" id=\"fvDailyOverviewPanel\" aria-label=\"Daily overview\" hidden>\n<style>\n#fvDailyOverviewPanel [hidden]{display:none!important}\n#fvDailyOverviewPanel .fv604-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}\n#fvDailyOverviewPanel .fv604-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:12px 0}\n#fvDailyOverviewPanel .fv604-card{margin:0;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:8px}\n#fvDailyOverviewPanel .fv604-card h3,#fvDailyOverviewPanel .fv604-card p{margin:4px 0}\n#fvDailyOverviewPanel .fv604-card button{margin-top:auto;max-width:100%;white-space:normal}\n#fvDailyOverviewPanel .fv604-entry{padding:8px 0;border-top:1px solid #dce3d8;min-width:0}\n#fvDailyOverviewPanel .fv604-overdue,#fvDailyOverviewPanel .fv604-error{color:#9c332a;font-weight:600}\n</style>\n</section>";
+const dailyPanel=dailyTemplate.content.firstElementChild;
 const chooser=document.createElement('div');chooser.id='fv601LiveChooser';chooser.className='card';chooser.hidden=true;
 chooser.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0';
 const familyButton=document.createElement('button'),plannerButton=document.createElement('button'),projectButton=document.createElement('button'),householdButton=document.createElement('button');
 familyButton.type=plannerButton.type=projectButton.type=householdButton.type='button';familyButton.textContent='Dogs, cats & litters';plannerButton.textContent='Personal planner';projectButton.textContent='Farm projects';householdButton.textContent='Household planner';
-chooser.append(familyButton,plannerButton,projectButton,householdButton);panel.before(chooser);panel.after(plannerPanel,projectPanel,householdPanel);
+chooser.append(familyButton,plannerButton,projectButton,householdButton);panel.before(chooser);panel.after(plannerPanel,projectPanel,householdPanel,dailyPanel);
 const plannerScript=document.createElement('script');plannerScript.src=new URL('personal-planner.js',document.currentScript?.src||location.href).href;
 plannerScript.addEventListener('error',()=>{const p=document.createElement('p');p.textContent='Personal planner unavailable. Check your connection and refresh FlockVault.';plannerPanel.append(p);});
 document.head.append(plannerScript);
@@ -30,12 +33,15 @@ document.head.append(projectScript);
 const householdScript=document.createElement('script');householdScript.src=new URL('household-planner.js',document.currentScript?.src||location.href).href;
 householdScript.addEventListener('error',()=>{const p=document.createElement('p');p.textContent='Household planner unavailable. Check your connection and refresh FlockVault.';householdPanel.append(p);});
 document.head.append(householdScript);
+const dailyScript=document.createElement('script');dailyScript.src=new URL('daily-overview.js',document.currentScript?.src||location.href).href;
+dailyScript.addEventListener('error',()=>{dailyPanel.hidden=false;const p=document.createElement('p');p.textContent='Daily overview unavailable. Check your connection and refresh FlockVault.';dailyPanel.append(p);});
+document.head.append(dailyScript);
 const style=document.createElement('style');
-style.textContent='body.fv-family-live-open .fv-family-live-page{display:none!important} body.fv-family-live-open #fv46sub{display:none!important} body:not(.fv46) #fvFamilyCenterPanel, #fvFamilyCenterPanel[hidden],#fv601LiveChooser[hidden],#fvPersonalPlannerPanel[hidden],#fvPersonalPlannerPanel.fv46off,body:not(.fv46) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fv601LiveChooser,#fvFarmProjectsPanel[hidden],#fvFarmProjectsPanel.fv46off,body:not(.fv46) #fvFarmProjectsPanel,body:not(.fv-family-live-open) #fvFarmProjectsPanel,#fvHouseholdPlannerPanel[hidden],#fvHouseholdPlannerPanel.fv46off,body:not(.fv46) #fvHouseholdPlannerPanel,body:not(.fv-family-live-open) #fvHouseholdPlannerPanel{display:none!important}';
+style.textContent='body.fv-family-live-open .fv-family-live-page{display:none!important} body.fv-family-live-open #fv46sub{display:none!important} body:not(.fv46) #fvFamilyCenterPanel, #fvFamilyCenterPanel[hidden],#fv601LiveChooser[hidden],#fvPersonalPlannerPanel[hidden],#fvPersonalPlannerPanel.fv46off,body:not(.fv46) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fvPersonalPlannerPanel,body:not(.fv-family-live-open) #fv601LiveChooser,#fvFarmProjectsPanel[hidden],#fvFarmProjectsPanel.fv46off,body:not(.fv46) #fvFarmProjectsPanel,body:not(.fv-family-live-open) #fvFarmProjectsPanel,#fvHouseholdPlannerPanel[hidden],#fvHouseholdPlannerPanel.fv46off,body:not(.fv46) #fvHouseholdPlannerPanel,body:not(.fv-family-live-open) #fvHouseholdPlannerPanel{display:none!important} body.fv-daily-live-open .fv-family-live-page,#fvDailyOverviewPanel[hidden],#fvDailyOverviewPanel.fv46off,body:not(.fv46) #fvDailyOverviewPanel,body:not(.fv-daily-live-open) #fvDailyOverviewPanel{display:none!important}';
 document.head.append(style);
 const ids=new Set(["fv571Panel", "fv570Panel", "commandCenter", "fv551QuickPanel", "fv550TaskPanel", "fv54CalendarPanel", "fv544EggPanel", "fvCommandPanel", "loss454", "viewer", "registrationPanel", "fvRenameBirdPanel", "galleryPanel", "upload", "fv461Panel", "incubationPanel", "incManagePanel", "incHistoryPanel", "hatchCalendarPanel", "hatchDashboardPanel", "hatchResultsPanel", "incNurseryPanel", "nurseryPanel", "groupBrooderPanel", "reconcilePanel", "graduationPanel", "fv483EggPage", "fvBreedingPanel", "fvFamilyPanel", "fv548HealthPanel", "fv549RecoveryPanel", "fv547FeedPanel", "carePanel", "fvInventoryPanel", "fvMaintenancePanel", "fv546ProductionPanel", "fv545AcquisitionPanel", "fv485Reports", "salesPanel", "receiptVault", "financePanel", "fvChoresPanel", "fvSearchPanel", "fvTimelinePanel", "fvBackupPanel", "fvTrashPanel", "fv451Panel"]);
 for(const id of [...ids,'fv462quick'])$(id)?.classList.add('fv-family-live-page');
-let active=false, identity='';
+let active=false,dailyActive=false,identity='';
 const previous=typeof window.fv46Navigate==='function'?window.fv46Navigate:null;
 function signedKey(){
  const b=window.__fvBreedingResultsBridge?.();
@@ -47,37 +53,52 @@ function leave(){
 }
 function enter(which='family'){
  const k=signedKey();if(!k||!document.body.classList.contains('fv46'))return;
+ leaveDaily();
  identity=k;active=true;const planner=which==='planner',project=which==='project',household=which==='household',family=!planner&&!project&&!household;chooser.hidden=false;panel.hidden=!family;plannerPanel.classList.toggle('fv46off',!planner);projectPanel.classList.toggle('fv46off',!project);householdPanel.classList.toggle('fv46off',!household);for(const [b,selected] of [[familyButton,family],[plannerButton,planner],[projectButton,project],[householdButton,household]]){b.setAttribute('aria-pressed',String(selected));b.className=selected?'':'secondary';}document.body.classList.add('fv-family-live-open');document.body.classList.remove('fv462open');
  $('fv462menu')?.setAttribute('aria-expanded','false');
  for(const b of group.querySelectorAll('button'))b.setAttribute('aria-current',String(b.id==='fvFamilyLiveTab'));
  if(family)window.fvFamilyRefresh?.();window.scrollTo(0,0);
 }
 familyButton.addEventListener('click',()=>enter('family'));plannerButton.addEventListener('click',()=>enter('planner'));projectButton.addEventListener('click',()=>enter('project'));householdButton.addEventListener('click',()=>enter('household'));
+function leaveDaily(){
+ if(!dailyActive)return;dailyActive=false;dailyPanel.classList.add('fv46off');document.body.classList.remove('fv-daily-live-open');$('fvDailyLiveTab')?.setAttribute('aria-current','false');
+}
+function enterDaily(){
+ const k=signedKey();if(!k||!document.body.classList.contains('fv46')||!previous)return;
+ leave();identity=k;previous.call(window,'commandCenter');dailyActive=true;dailyPanel.classList.remove('fv46off');document.body.classList.add('fv-daily-live-open');document.body.classList.remove('fv462open');$('fv462menu')?.setAttribute('aria-expanded','false');ensureDailyTab();window.scrollTo(0,0);
+}
+function ensureDailyTab(){
+ const sub=$('fv46sub'),home=[...group.querySelectorAll('button')].find(b=>b.textContent.trim()==='Home'&&b.getAttribute('aria-current')==='true');
+ if(!sub||!home||!signedKey()||nav.hidden||active){$('fvDailyLiveTab')?.remove();return;}
+ let b=$('fvDailyLiveTab');if(!b){const dash=[...sub.querySelectorAll('button')].find(p=>p.textContent.trim()==='Dashboard');if(!dash)return;b=document.createElement('button');b.type='button';b.id='fvDailyLiveTab';b.textContent='Daily overview';b.addEventListener('click',enterDaily);dash.after(b);}
+ b.setAttribute('aria-current',String(dailyActive));if(dailyActive)for(const peer of sub.querySelectorAll('button'))if(peer!==b)peer.setAttribute('aria-current','false');
+}
 function ensureTab(){
- if(!signedKey()||nav.hidden){leave();return;}
+ if(!signedKey()||nav.hidden){leave();leaveDaily();return;}
  if($('fvFamilyLiveTab'))return;
  const b=document.createElement('button');b.type='button';b.id='fvFamilyLiveTab';b.textContent='Farm & Family';
  b.setAttribute('aria-current',String(active));b.addEventListener('click',()=>enter('family'));group.append(b);
  if(active)for(const peer of group.querySelectorAll('button'))peer.setAttribute('aria-current',String(peer===b));
 }
 if(previous)window.fv46Navigate=function(id,...args){
+ if(id==='fvDailyOverviewPanel'){enterDaily();return;}
  if(id==='fvPersonalPlannerPanel'){enter('planner');return;}
  if(id==='fvFarmProjectsPanel'){enter('project');return;}
  if(id==='fvHouseholdPlannerPanel'){enter('household');return;}
  if(id==='fvFamilyCenterPanel'){enter('family');return;}
- if(ids.has(id))leave();
+ if(ids.has(id)){leave();leaveDaily();}
  return previous.call(this,id,...args);
 };
 document.addEventListener('click',e=>{
- if(!active)return;
- const b=e.target.closest?.('button,[data-fvjump]');if(!b||b.id==='fvFamilyLiveTab')return;
- if(b.closest('#fv46groups,#fv46sub')||b.id==='fv551Nav'||ids.has(b.dataset?.fvjump))leave();
+ if(!active&&!dailyActive)return;
+ const b=e.target.closest?.('button,[data-fvjump]');if(!b||b.id==='fvFamilyLiveTab'||b.id==='fvDailyLiveTab')return;
+ if(b.closest('#fv46groups,#fv46sub')||b.id==='fv551Nav'||ids.has(b.dataset?.fvjump)){leave();leaveDaily();}
 },true);
-const observer=new MutationObserver(ensureTab);observer.observe(group,{childList:true});
+const observer=new MutationObserver(()=>{ensureTab();ensureDailyTab();});observer.observe(group,{childList:true});if($('fv46sub'))observer.observe($('fv46sub'),{childList:true});
 function sync(){
- const k=signedKey();if(k!==identity){leave();identity=k;}
- if(!k||!document.body.classList.contains('fv46'))leave();
- ensureTab();
+ const k=signedKey();if(k!==identity){leave();leaveDaily();identity=k;}
+ if(!k||!document.body.classList.contains('fv46')){leave();leaveDaily();}
+ ensureTab();ensureDailyTab();
 }
 setInterval(sync,250);sync();
 })();
