@@ -1,4 +1,4 @@
-name: Phase 60.1 LIVE private planner QA and shell patch
+name: Phase 60.1 LIVE private planner QA
 on:
   push:
     branches: [phase601-live-private-planner-dev]
@@ -10,10 +10,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Apply verified additive LIVE shell patch
-        run: node tests/prepare-phase601-live.cjs
       - name: Model and syntax checks
         run: |
+          node --check family-center.js
           node --check personal-planner.js
           node tests/test-personal-planner.cjs
           node tests/test-personal-planner-ui.cjs
@@ -70,25 +69,3 @@ jobs:
               rm -rf "$profile"
             done
           done
-  commit-verified-shell:
-    needs: season
-    if: github.ref == 'refs/heads/phase601-live-private-planner-dev'
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-      - name: Commit only the verified planner shell patch to the development branch
-        run: |
-          set -eu
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          node tests/prepare-phase601-live.cjs
-          test "$(git diff --name-only)" = "index.html"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Phase 60.1 LIVE: apply verified planner navigation"
-          git push origin HEAD:refs/heads/phase601-live-private-planner-dev

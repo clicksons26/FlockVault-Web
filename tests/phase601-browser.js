@@ -1,9 +1,9 @@
 (async()=>{const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),assert=(x,m)=>{if(!x)throw Error(m)};try{
 await wait(600);
 const panel=$('fvPersonalPlannerPanel');assert(!panel.getClientRects().length,'planner visible on dashboard');
-window.fv46Navigate('fvPersonalPlannerPanel');await wait(1200);
+$('fvFamilyLiveTab').click();await wait(300);[...$('fv601LiveChooser').querySelectorAll('button')].find(b=>b.textContent==='Personal planner').click();await wait(1200);
 assert(panel.getClientRects().length>0,'planner not reachable');assert(panel.textContent.includes('Personal QA task')&&!panel.textContent.includes('Other private QA task'),'record scope');
-assert([...document.querySelectorAll('#fv46sub button')].some(b=>b.textContent==='Personal planner'),'missing navigation link');
+assert([...document.querySelectorAll('#fv601LiveChooser button')].some(b=>b.textContent==='Personal planner'),'missing navigation link');
 assert(panel.scrollWidth<=panel.clientWidth+3,'planner horizontal overflow');
 [...panel.querySelectorAll('button')].find(b=>b.textContent==='+ Add appointment').click();await wait(100);
 const form=panel.querySelector('form');assert(!form.hidden&&form.getClientRects().length>0,'appointment form hidden');
