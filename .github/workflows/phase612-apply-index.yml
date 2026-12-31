@@ -1,0 +1,21 @@
+name: Materialize validated Phase 61.2 LIVE index
+on:
+  push:
+    branches: [phase612-live-smart-search-apply]
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/phase612-live-smart-search-apply'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          python3 tests/patch-phase612-live.py
+          test "$(git hash-object index.html)" = 'b423355e0503d1f4e489326ff6fa7f5e25873fc3'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m "Apply validated Phase 61.2 LIVE index patch"
+          git push origin HEAD:refs/heads/phase612-live-smart-search-apply
