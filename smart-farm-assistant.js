@@ -387,10 +387,12 @@ function boot(){
  const options=(sel,items)=>{for(const [v,label] of items){const o=node('option',label,sel);o.value=String(v);}};
  node('h3','🌿 Smart Farm Assistant · Phase 58.1');
  node('p','See due reminders and manage your scheduled chores. Breeding alerts use saved real records; active plan-linked groups are reviewed after 7 days without logged egg or hatch progress.');
- const settings=grid(section),pick=field('Look ahead','select',settings);options(pick,[3,7,14,30].map(x=>[x,x+' days']));
+ const dashboardActions=node('div',undefined,section);dashboardActions.className='fv611-assistant-actions';
+ const reminderSettings=node('details',undefined,section);reminderSettings.className='fv611-reminder-settings';node('summary','Reminder filters & thresholds',reminderSettings);
+ const settings=grid(reminderSettings),pick=field('Look ahead','select',settings);options(pick,[3,7,14,30].map(x=>[x,x+' days']));
  const limit=field('Low feed per purchase (lb)','input',settings);limit.type='number';limit.min='0';limit.step='1';
  const age=field('Brooder review age (days; optional)','input',settings);age.type='number';age.min='1';age.max='365';age.placeholder='Your review age';
- const button=btn('Refresh reminders',settings,()=>refresh());
+ const button=btn('Refresh reminders',dashboardActions,()=>refresh());
  const addBox=node('details');node('summary','➕ Create reminder',addBox);const form=grid(addBox);
  const category=field('Type','select',form);options(category,[['custom','Custom reminder'],['backup','Backup'],['brooder','Brooder review'],['breeding','Breeding review'],['chore','Chore']]);
  const title=field('Reminder name','input',form);title.maxLength=100;title.placeholder='e.g. Export farm backup';
@@ -671,7 +673,10 @@ function boot(){
  const tabs=node('div');tabs.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:12px 0';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Reminder filters');
  const tabButtons={};for(const [k,label] of [['all','All'],['today','Today'],['upcoming','Upcoming'],['overdue','Overdue']])tabButtons[k]=btn(label,tabs,()=>{view=k;savePrefs();draw();});
  const status=node('p','');status.setAttribute('role','status');
- const list=node('div');list.style.cssText='max-height:520px;overflow:auto;display:grid;gap:8px';
+ const list=node('div');list.className='fv611-reminder-list';list.style.cssText='max-height:520px;overflow:auto;display:grid;gap:8px';
+ // Keep the saved reminder results above the checklist; do not hide alerts in a disclosure.
+ if(typeof dailyBox.before==='function'){const heading=doc.createElement('h4');heading.textContent='Due & upcoming reminders';heading.className='fv611-reminder-heading';dailyBox.before(heading,tabs,status,list);}
+
  const notice=node('p','Preferences are saved on this device per farm and account. Recurring chores show the past 14 days. Brooder review is for hatch groups only. Backup reminders do not verify backups. Automatic reminder notifications are not enabled.');notice.className='muted';
  const anchor=target.querySelector('h2');if(anchor)anchor.after(section);else target.prepend(section);
  let identity='',token=0,rows=null,loadedAt=0,wasVisible=false,view='all',busy=false,mutation=0,pendingCreate=null,notifyToken=0,notifyBusy=false,previousPermission='';
@@ -762,7 +767,7 @@ function boot(){
   wrappedLogout=async function guardedLogout(event){if(guardedLogout.busy)return;guardedLogout.busy=true;try{const b=bridge();await root.fvCancelScheduledPilotBeforeSignOut(b?.api,b?.me?.id);return await original.call(this,event);}finally{guardedLogout.busy=false;}};
   logout.onclick=wrappedLogout;
  }
- function sync(){installPilotLogout();const b=bridge(),id=scope(b),manager=b?.manager===true;if(id!==identity){identity=id;mutation++;notifyToken++;notifyBusy=false;notifyMessage.textContent='';pushToken++;pushLocked=false;pushPrepared=null;pushStatus.textContent='';resetNotificationSettings();drawNotificationState();busy=false;resetForm();routineFilter.value='all';completedToggle.checked=false;historyBox.open=false;loadPrefs();actionStatus.textContent='';timeMessage.textContent='';clear(id?'Refresh reminders to load your farm.':'');wasVisible=false;controls();}
+ function sync(){installPilotLogout();const b=bridge(),id=scope(b),manager=b?.manager===true;if(id!==identity){reminderSettings.open=false;dailyBox.open=true;identity=id;mutation++;notifyToken++;notifyBusy=false;notifyMessage.textContent='';pushToken++;pushLocked=false;pushPrepared=null;pushStatus.textContent='';resetNotificationSettings();drawNotificationState();busy=false;resetForm();routineFilter.value='all';completedToggle.checked=false;historyBox.open=false;loadPrefs();actionStatus.textContent='';timeMessage.textContent='';clear(id?'Refresh reminders to load your farm.':'');wasVisible=false;controls();}
   if(manager!==lastManager){lastManager=manager;addBox.hidden=!manager;draw();}
   if(notificationCapability(root)!==previousPermission)drawNotificationState();section.hidden=!id;const visible=!!id&&target.getClientRects().length>0;if(visible&&!wasVisible&&!button.disabled)refresh();wasVisible=visible;
  }
