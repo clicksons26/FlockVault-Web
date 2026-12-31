@@ -1,0 +1,21 @@
+name: Materialize validated Phase 61.3 LIVE index
+on:
+  push:
+    branches: [phase613-live-apply-index]
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.ref == 'refs/heads/phase613-live-apply-index'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          python3 tests/patch-phase613-live-index.py
+          test "$(git hash-object index.html)" = 'b8c4b54ea93eead3b4fa1f563468ceea444f401e'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m "Apply validated Phase 61.3 LIVE index patch"
+          git push origin HEAD:refs/heads/phase613-live-apply-index
