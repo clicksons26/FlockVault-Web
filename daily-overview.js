@@ -257,7 +257,8 @@ const STYLE=`
 #commandCenter[data-fv611-ready] .command-tile{min-width:0;padding:10px;background:var(--fv605-selected,#eef3eb);border-color:var(--fv605-border,#d5ded2);overflow-wrap:anywhere}
 #commandCenter[data-fv611-ready] .command-tile strong{font-size:1.5rem;color:var(--fv605-nav,#31583a)}
 #commandCenter[data-fv611-ready] .command-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:start;gap:8px;margin-top:8px}
-#commandCenter[data-fv611-ready] .command-details>div{padding:0;background:var(--fv605-surface,#f8faf6);border-color:var(--fv605-border,#d5ded2);min-width:0;overflow-wrap:anywhere}
+#commandCenter[data-fv611-ready] .command-details>div{padding:12px;background:var(--fv605-surface,#f8faf6);border-color:var(--fv605-border,#d5ded2);min-width:0;overflow-wrap:anywhere}
+#commandCenter[data-fv611-ready] .command-details>div:has(>.fv611-disclosure){padding:0}
 #commandCenter .fv611-disclosure{border:1px solid var(--fv605-border,#d5ded2);border-radius:10px;background:var(--fv605-surface,#f8faf6);margin:8px 0;min-width:0;overflow-wrap:anywhere}
 #commandCenter .command-details>div>.fv611-disclosure{border:0;margin:0;background:transparent}
 #commandCenter .fv611-disclosure>summary,#commandCenter .fv611-reminder-settings>summary,#commandCenter #fv526Assistant>details>summary{cursor:pointer;padding:12px;font-weight:650;min-height:44px;line-height:1.4;color:var(--fv605-nav,#31583a)}
@@ -320,7 +321,7 @@ function boot(){
  const head=el('div',undefined,'fv611-snapshot-head'),h=el('h3','Farm at a glance','fv611-section-title');
  head.append(h,refresh);counts.before(head);
  // Keep the existing explanatory note and status with the saved metrics.
- const note=Array.from(host.children).find(x=>x.tagName==='P'&&x.classList.contains('muted')&&x.textContent.startsWith('Live read-only overview'));
+ const note=Array.from(host.children).find(x=>x.tagName==='P'&&x.classList.contains('muted')&&(x.textContent.startsWith('Live read-only overview')||x.textContent.startsWith('Your daily farm overview')));
  const status=$('ccStatus');
  if(note)head.after(note);if(status)counts.after(status);
  // The existing favorites/buttons are moved, never recreated. This retains their saved settings,
