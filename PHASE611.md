@@ -4,3 +4,4 @@ Presentation-only. Existing dashboard shortcut and favorite nodes are arranged n
 
 LIVE adaptation retains the original LIVE notification and scheduled-test controls, dynamic family-center loader and cache namespace. No beta service code, database migration or farm-record transfer.
 LIVE also retains its two existing daily egg/chores totals and visible incubation station and scheduled-chores snapshots. Six primary totals are visible in LIVE; the other four remain expandable.
+Mobile LIVE keeps its existing hamburger overlay and bottom navigation; the cleanup styles the opened menu without changing its navigation handlers.

@@ -281,6 +281,7 @@ const STYLE=`
 #fvDailyOverviewPanel .fv604-entry{overflow-wrap:anywhere}
 @media(max-width:999px){
  body.fv46[data-fv610-nav="ready"] #fv46nav{padding:10px}
+ body.fv46.fv462open[data-fv610-nav="ready"] #fv46nav{position:fixed;top:62px;left:8px;right:8px;max-height:65vh;overflow:auto;z-index:10001;margin:0}
  body.fv46[data-fv610-nav="ready"] #fv46groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
  body.fv46[data-fv610-nav="ready"] #fv46groups button{margin:0;padding:6px 3px;font-size:.84rem;min-height:44px;min-width:0;overflow-wrap:anywhere}
  body.fv46[data-fv610-nav="ready"] #fv46sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:104px}
