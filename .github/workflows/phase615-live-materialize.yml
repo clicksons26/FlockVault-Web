@@ -1,0 +1,28 @@
+name: Phase 61.5 LIVE materialize scoped index patch
+on:
+  push:
+    branches: [phase615-live-materialize]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: phase615-live-materialize
+      - name: Apply only the verified LIVE index changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object index.html)" = "5645d901cfbc64e1440eb2489b23ba4474d1b275"
+          python3 tests/patch-phase615-index.py
+          test "$(git hash-object index.html)" = "6b621c5bffbeacfec1c5ec43a70a21556a6ce6be"
+          test "$(git diff --name-only)" = "index.html"
+          git config user.name "FlockVault release automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Apply exact verified Phase 61.5 index patch on isolated branch"
+          git push origin HEAD:refs/heads/phase615-live-materialize
