@@ -1,0 +1,25 @@
+name: Phase 61.6 LIVE isolated source preparation
+on:
+  push:
+    branches: [phase616-family-flock-live-prep]
+    paths: ['tests/patch-phase616-live.py']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Patch and verify only the specific LIVE navigation anchors
+        run: |
+          python3 tests/patch-phase616-live.py
+          node --check family-flock.js
+          node --check service-worker.js
+          node tests/test-phase616-family-flock.cjs
+          git diff --stat
+          git config user.name "FlockVault release workflow"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Phase 61.6: integrate family flock navigation in LIVE"
+          git push origin HEAD:refs/heads/phase616-family-flock-live-prep
